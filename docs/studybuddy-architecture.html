@@ -1,0 +1,693 @@
+<title>StudyBuddy Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&family=Noto+Serif+Georgian:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: an n8n-style canvas. Telegram → router → workflow nodes → shared services, then agent roster, request walkthroughs and design rules. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #15202b;
+  --muted: #586474;
+  --line: #d3d9e1;
+  --router: #4a4ccf;   --router-tint: #ebebff;
+  --agent: #0b7f62;    --agent-tint: #e2f3ec;
+  --code: #a86300;     --code-tint: #fbf0da;
+  --shared: #8b3aa7;   --shared-tint: #f4e7f8;
+  --data: #3a556f;     --data-tint: #e6edf4;
+  --wire: #8d98a8;
+  --font-display: "Noto Serif Georgian", "Noto Serif", Georgia, serif;
+  --font-body: "Noto Sans Georgian", "Noto Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e131a; --surface: #161d26; --ink: #e6ecf2; --muted: #9aa6b4; --line: #2a3441;
+    --router: #9a9cff; --router-tint: #20214a;
+    --agent: #4fcfa6;  --agent-tint: #11302a;
+    --code: #f0b34a;   --code-tint: #33270e;
+    --shared: #d58df0; --shared-tint: #2d1c38;
+    --data: #9db7d0;   --data-tint: #1a2533;
+    --wire: #5d6a7b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e131a; --surface: #161d26; --ink: #e6ecf2; --muted: #9aa6b4; --line: #2a3441;
+  --router: #9a9cff; --router-tint: #20214a;
+  --agent: #4fcfa6;  --agent-tint: #11302a;
+  --code: #f0b34a;   --code-tint: #33270e;
+  --shared: #d58df0; --shared-tint: #2d1c38;
+  --data: #9db7d0;   --data-tint: #1a2533;
+  --wire: #5d6a7b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 40px 64px; display: grid; gap: 48px; }
+
+header { display: grid; gap: 14px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-size: clamp(30px, 4.6vw, 46px); line-height: 1.15; margin: 0; text-wrap: balance; }
+.lede { max-width: 68ch; color: var(--muted); margin: 0; font-size: 16px; }
+h2 { font-family: var(--font-display); font-size: 24px; margin: 0; text-wrap: balance; }
+.section-head { display: grid; gap: 6px; }
+.section-head p { margin: 0; color: var(--muted); max-width: 70ch; }
+
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 2px; }
+.figure b { font-family: var(--font-mono); font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.figure span { color: var(--muted); font-size: 13px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1.5px solid; }
+.lg-router { background: var(--router-tint); border-color: var(--router) !important; }
+.lg-agent { background: var(--agent-tint); border-color: var(--agent) !important; }
+.lg-code { background: var(--code-tint); border-color: var(--code) !important; }
+.lg-shared { background: var(--shared-tint); border-color: var(--shared) !important; }
+.lg-data { background: var(--data-tint); border-color: var(--data) !important; }
+
+.canvas { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; padding: 10px; }
+.canvas svg { display: block; min-width: 1080px; width: 100%; height: auto; }
+.variant { display: inline-flex; justify-self: start; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); }
+.variant button { font: inherit; font-size: 13px; border: 0; background: none; color: var(--muted); padding: 5px 14px; border-radius: 999px; cursor: pointer; }
+.variant button[aria-pressed="true"] { background: var(--router-tint); color: var(--router); font-weight: 600; }
+.tile { fill: var(--surface); stroke-width: 1.2; }
+.n-router .tile { stroke: var(--router); } .n-router use { color: var(--router); }
+.n-agent .tile { stroke: var(--agent); } .n-agent use { color: var(--agent); }
+.n-code .tile { stroke: var(--code); } .n-code use { color: var(--code); }
+.n-shared .tile { stroke: var(--shared); } .n-shared use { color: var(--shared); }
+.n-data .tile { stroke: var(--data); } .n-data use { color: var(--data); }
+.n-plain .tile { stroke: var(--line); } .n-plain use { color: var(--ink); }
+.zone { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.t-zone { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+
+/* SVG styling */
+.n-router rect.box { fill: var(--router-tint); stroke: var(--router); }
+.n-agent rect.box { fill: var(--agent-tint); stroke: var(--agent); }
+.n-code rect.box { fill: var(--code-tint); stroke: var(--code); }
+.n-shared rect.box { fill: var(--shared-tint); stroke: var(--shared); }
+.n-data rect.box { fill: var(--data-tint); stroke: var(--data); }
+.n-plain rect.box { fill: var(--bg); stroke: var(--line); }
+rect.box { stroke-width: 1.5; }
+.t-title { font-family: var(--font-mono); font-size: 15px; font-weight: 600; fill: var(--ink); }
+.t-sub { font-family: var(--font-body); font-size: 13px; fill: var(--ink); }
+.t-meta { font-family: var(--font-mono); font-size: 11.5px; fill: var(--muted); }
+.t-route { font-family: var(--font-body); font-size: 13px; fill: var(--ink); }
+.t-route-cmd { font-family: var(--font-mono); font-size: 13px; font-weight: 600; fill: var(--router); }
+.badge-ai rect { fill: var(--agent); } .badge-code rect { fill: var(--code); }
+.badge text { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; fill: var(--surface); }
+.wire { stroke: var(--wire); stroke-width: 1.6; fill: none; }
+.wire-review { stroke: var(--shared); stroke-width: 1.8; fill: none; }
+.wire-rag { stroke: var(--data); stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+.wire-alert { stroke: var(--code); stroke-width: 1.4; fill: none; stroke-dasharray: 3 4; }
+.port { fill: var(--surface); stroke: var(--wire); stroke-width: 1.6; }
+.chip rect { fill: var(--surface); stroke: var(--line); }
+.chip text { font-family: var(--font-body); font-size: 12.5px; fill: var(--ink); }
+
+/* Agents */
+.agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.agent { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.agent h3 { margin: 0; font-family: var(--font-mono); font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.agent h3 small { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); font-weight: 400; }
+.agent p { margin: 0; }
+.agent dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 13px; }
+.agent dt { color: var(--muted); }
+.agent dd { margin: 0; min-width: 0; }
+.agent .rule { font-size: 13px; padding: 8px 10px; border-radius: 8px; background: var(--agent-tint); color: var(--ink); }
+.agent.reviewer .rule { background: var(--shared-tint); }
+
+/* Flows */
+.flows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.flow { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.flow h3 { margin: 0; font-size: 16px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.flow h3 code { font-family: var(--font-mono); font-size: 14px; color: var(--router); background: var(--router-tint); padding: 1px 7px; border-radius: 6px; }
+.flow ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 14px; }
+.flow ol li::marker { font-family: var(--font-mono); color: var(--muted); font-size: 12px; }
+.flow .mono, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+
+/* Principles */
+.principles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.principle { border-top: 2px solid var(--ink); padding-top: 12px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.principle h3 { margin: 0; font-size: 16px; }
+.principle p { margin: 0; color: var(--muted); font-size: 14px; }
+
+.stack { display: flex; flex-wrap: wrap; gap: 8px; }
+.stack span { font-family: var(--font-mono); font-size: 12.5px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+
+.tables { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.tables-wrap { overflow-x: auto; }
+.tables th, .tables td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tables th { font-size: 12px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; }
+.tables tr:last-child td { border-bottom: 0; }
+.tables td:first-child { font-family: var(--font-mono); white-space: nowrap; }
+
+footer { color: var(--muted); font-size: 13px; }
+
+@media (max-width: 900px) {
+  .flows { grid-template-columns: 1fr; }
+  .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .principles { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">n8n · Telegram · IT Academy STEP · Front-End კურსი</div>
+    <h1>StudyBuddy: ჭკვიანი სასწავლო ასისტენტი Telegram-ში</h1>
+    <p class="lede">სტუდენტი ბოტს წერს ტექსტით ან ხმით. მთავარი workflow შეტყობინებას ცნობს და შესაბამის აგენტს გადასცემს: პასუხი კურსის მასალიდან, კონსპექტი, ქვიზი, კოდის დავალება შემოწმებით, ხმოვანი პასუხი და პროგრესის ანალიზი. ორ ადგილას მეორე AI პირველის ნამუშევარს ამოწმებს.</p>
+    <div class="figures">
+      <div class="figure"><b>10</b><span>n8n workflow</span></div>
+      <div class="figure"><b>7</b><span>AI აგენტი</span></div>
+      <div class="figure"><b>5 + 1</b><span>ცხრილი + ვექტორული ბაზა</span></div>
+      <div class="figure"><b>168</b><span>წყარო ბაზაში (72 ლექცია, 96 დოკუმენტი)</span></div>
+    </div>
+  </header>
+
+  <section class="section-head" style="gap:14px">
+    <div class="section-head">
+      <h2>სისტემის ჩონჩხი</h2>
+      <p>მარცხნიდან მარჯვნივ: Telegram-ის შეტყობინება → Main Agent-ის მარშრუტიზატორი → შესაბამისი workflow → საერთო სერვისები.</p>
+    </div>
+    <div class="legend">
+      <span><i class="lg-router"></i>მარშრუტიზატორი</span>
+      <span><i class="lg-agent"></i>AI აგენტი</span>
+      <span><i class="lg-code"></i>კოდი (AI-ს გარეშე)</span>
+      <span><i class="lg-shared"></i>საერთო შემოწმება</span>
+      <span><i class="lg-data"></i>მონაცემები და ცოდნა</span>
+    </div>
+    <div class="variant" role="group" aria-label="სქემის ვერსია">
+      <button type="button" data-v="v2" aria-pressed="true">ახალი ვერსია</button>
+      <button type="button" data-v="v1" aria-pressed="false">საწყისი ვერსია</button>
+    </div>
+
+    <div class="canvas" id="canvas-v2" role="img" aria-label="StudyBuddy-ის არქიტექტურის სქემა იკონებით: Telegram, Main Agent მარშრუტიზატორი, რვა workflow და საერთო სერვისები">
+      <svg viewBox="0 0 1224 860" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3z"/><path d="M10 13l5-5"/></symbol>
+          <symbol id="i-split" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h6"/><path d="M9 12c3 0 4-6 8-6h4"/><path d="M9 12c3 0 4 6 8 6h4"/><path d="M18 3.5 20.5 6 18 8.5"/><path d="M18 15.5l2.5 2.5-2.5 2.5"/></symbol>
+          <symbol id="i-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v5"/></symbol>
+          <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l1.5 1.5L7 5"/><path d="M3 12.5 4.5 14 7 11.5"/><path d="M3 19h4"/><path d="M11 6h10"/><path d="M11 13h10"/><path d="M11 19h10"/></symbol>
+          <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></symbol>
+          <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></symbol>
+          <symbol id="i-inspect" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/><path d="M8 11l2 2 4-4"/></symbol>
+          <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8 21h8"/></symbol>
+          <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16V9"/></symbol>
+          <symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6"/><path d="M15 9l-6 6"/></symbol>
+          <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+          <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+          <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M3 15h18"/><path d="M9 10v10"/></symbol>
+          <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></symbol>
+          <symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/></symbol>
+          <symbol id="i-button" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 12h8"/></symbol>
+        </defs>
+
+        <!-- Zones -->
+        <rect class="zone" x="526" y="88" width="358" height="720" rx="14"/>
+        <text class="t-zone" x="542" y="108">WORKFLOWS · 8</text>
+        <rect class="zone" x="916" y="118" width="298" height="712" rx="14"/>
+        <text class="t-zone" x="932" y="138">საერთო სერვისები</text>
+
+        <!-- Telegram -->
+        <g class="n-plain">
+          <rect class="box" x="24" y="330" width="182" height="200" rx="12"/>
+          <rect class="tile" x="38" y="344" width="32" height="32" rx="8"/><use href="#i-send" x="44" y="350" width="20" height="20"/>
+          <text class="t-title" x="80" y="358">Telegram</text>
+          <text class="t-meta" x="80" y="374">სტუდენტის ჩატი</text>
+          <g class="chip"><rect x="38" y="400" width="156" height="30" rx="15"/><use href="#i-type" x="50" y="407" width="16" height="16"/><text x="72" y="420">ტექსტი / ბრძანება</text></g>
+          <g class="chip"><rect x="38" y="438" width="156" height="30" rx="15"/><use href="#i-mic" x="50" y="445" width="16" height="16"/><text x="72" y="458">ხმოვანი</text></g>
+          <g class="chip"><rect x="38" y="476" width="156" height="30" rx="15"/><use href="#i-button" x="50" y="483" width="16" height="16"/><text x="72" y="496">ღილაკი A–D</text></g>
+        </g>
+        <path class="wire" d="M206 430 H252"/>
+        <circle class="port" cx="252" cy="430" r="4"/>
+
+        <!-- Connection legend -->
+        <text class="t-zone" x="24" y="612">კავშირები</text>
+        <path class="wire" d="M24 636 H60"/><text class="t-meta" x="70" y="640">გამოძახება</text>
+        <path class="wire-review" d="M24 662 H60"/><text class="t-meta" x="70" y="666">შემოწმება</text>
+        <path class="wire-rag" d="M24 688 H60"/><text class="t-meta" x="70" y="692">ძებნა ბაზაში</text>
+        <path class="wire-alert" d="M24 714 H60"/><text class="t-meta" x="70" y="718">შეცდომის სიგნალი</text>
+
+        <!-- Router -->
+        <g class="n-router">
+          <rect class="box" x="252" y="40" width="214" height="772" rx="14"/>
+          <rect class="tile" x="266" y="54" width="32" height="32" rx="8"/><use href="#i-split" x="272" y="60" width="20" height="20"/>
+          <text class="t-title" x="308" y="68">Main Agent</text>
+          <text class="t-meta" x="308" y="84">Trigger → Switch</text>
+          <text class="t-route" x="452" y="160" text-anchor="end">ჩვეულებრივი კითხვა</text>
+          <text class="t-route-cmd" x="452" y="246" text-anchor="end">/quiz თემა</text>
+          <text class="t-route" x="452" y="332" text-anchor="end">ღილაკი A–D · 🔁 · 🆕</text>
+          <text class="t-route-cmd" x="452" y="418" text-anchor="end">/task თემა დონე</text>
+          <text class="t-route" x="452" y="504" text-anchor="end">კოდი (აქტიური დავალება)</text>
+          <text class="t-route" x="452" y="590" text-anchor="end">ხმოვანი შეტყობინება</text>
+          <text class="t-route-cmd" x="452" y="676" text-anchor="end">/stats</text>
+          <text class="t-route-cmd" x="452" y="762" text-anchor="end">/skip</text>
+        </g>
+        <g>
+          <path class="wire" d="M466 156 H540"/><path class="wire" d="M466 242 H540"/>
+          <path class="wire" d="M466 328 H540"/><path class="wire" d="M466 414 H540"/>
+          <path class="wire" d="M466 500 H540"/><path class="wire" d="M466 586 H540"/>
+          <path class="wire" d="M466 672 H540"/><path class="wire" d="M466 758 H540"/>
+          <circle class="port" cx="466" cy="156" r="4"/><circle class="port" cx="466" cy="242" r="4"/>
+          <circle class="port" cx="466" cy="328" r="4"/><circle class="port" cx="466" cy="414" r="4"/>
+          <circle class="port" cx="466" cy="500" r="4"/><circle class="port" cx="466" cy="586" r="4"/>
+          <circle class="port" cx="466" cy="672" r="4"/><circle class="port" cx="466" cy="758" r="4"/>
+        </g>
+
+        <!-- Workflow cards -->
+        <g class="n-agent">
+          <rect class="box" x="540" y="120" width="330" height="72" rx="10"/>
+          <rect class="tile" x="552" y="134" width="32" height="32" rx="8"/><use href="#i-cap" x="558" y="140" width="20" height="20"/>
+          <text class="t-title" x="596" y="144">Teacher Agent</text>
+          <text class="t-sub" x="596" y="164">პასუხი მასალიდან და /notes კონსპექტი</text>
+          <text class="t-meta" x="596" y="182">Main Agent · მეხსიერება 10 შეტყობინება</text>
+          <g class="badge badge-ai"><rect x="828" y="130" width="30" height="18" rx="4"/><text x="836" y="143">AI</text></g>
+        </g>
+        <g class="n-agent">
+          <rect class="box" x="540" y="206" width="330" height="72" rx="10"/>
+          <rect class="tile" x="552" y="220" width="32" height="32" rx="8"/><use href="#i-list" x="558" y="226" width="20" height="20"/>
+          <text class="t-title" x="596" y="230">Quizmaster Agent</text>
+          <text class="t-sub" x="596" y="250">5 კითხვა, სუსტ თემებზე ფოკუსით</text>
+          <text class="t-meta" x="596" y="268">Quiz Start · history → sessions</text>
+          <g class="badge badge-ai"><rect x="828" y="216" width="30" height="18" rx="4"/><text x="836" y="229">AI</text></g>
+        </g>
+        <g class="n-code">
+          <rect class="box" x="540" y="292" width="330" height="72" rx="10"/>
+          <rect class="tile" x="552" y="306" width="32" height="32" rx="8"/><use href="#i-check" x="558" y="312" width="20" height="20"/>
+          <text class="t-title" x="596" y="316">Quiz Answer</text>
+          <text class="t-sub" x="596" y="336">კოდი ამოწმებს, ითვლის ქულას</text>
+          <text class="t-meta" x="596" y="354">quiz_sessions · history · attempts</text>
+          <g class="badge badge-code"><rect x="814" y="302" width="44" height="18" rx="4"/><text x="820" y="315">კოდი</text></g>
+        </g>
+        <g class="n-agent">
+          <rect class="box" x="540" y="378" width="330" height="72" rx="10"/>
+          <rect class="tile" x="552" y="392" width="32" height="32" rx="8"/><use href="#i-code" x="558" y="398" width="20" height="20"/>
+          <text class="t-title" x="596" y="402">Trainer Agent</text>
+          <text class="t-sub" x="596" y="422">კოდის დავალება 3 დონეზე</text>
+          <text class="t-meta" x="596" y="440">Task Start → tasks_active</text>
+          <g class="badge badge-ai"><rect x="828" y="388" width="30" height="18" rx="4"/><text x="836" y="401">AI</text></g>
+        </g>
+        <g class="n-agent">
+          <rect class="box" x="540" y="464" width="330" height="72" rx="10"/>
+          <rect class="tile" x="552" y="478" width="32" height="32" rx="8"/><use href="#i-inspect" x="558" y="484" width="20" height="20"/>
+          <text class="t-title" x="596" y="488">Checker Agent + Decide</text>
+          <text class="t-sub" x="596" y="508">აფასებს კოდს, აძლევს მინიშნებას</text>
+          <text class="t-meta" x="596" y="526">Task Check · 3 ცდა → task_history</text>
+          <g class="badge badge-ai"><rect x="828" y="474" width="30" height="18" rx="4"/><text x="836" y="487">AI</text></g>
+        </g>
+        <g class="n-agent">
+          <rect class="box" x="540" y="550" width="330" height="72" rx="10"/>
+          <rect class="tile" x="552" y="564" width="32" height="32" rx="8"/><use href="#i-mic" x="558" y="570" width="20" height="20"/>
+          <text class="t-title" x="596" y="574">Voice Agent</text>
+          <text class="t-sub" x="596" y="594">ხმა → ტექსტი → პასუხი → ხმა</text>
+          <text class="t-meta" x="596" y="612">Voice · Scribe v3 → Haiku → Gemini TTS</text>
+          <g class="badge badge-ai"><rect x="828" y="560" width="30" height="18" rx="4"/><text x="836" y="573">AI</text></g>
+        </g>
+        <g class="n-agent">
+          <rect class="box" x="540" y="636" width="330" height="72" rx="10"/>
+          <rect class="tile" x="552" y="650" width="32" height="32" rx="8"/><use href="#i-chart" x="558" y="656" width="20" height="20"/>
+          <text class="t-title" x="596" y="660">Analyst Agent</text>
+          <text class="t-sub" x="596" y="680">პროგრესი: რიცხვებს კოდი ითვლის</text>
+          <text class="t-meta" x="596" y="698">Stats · 3 ცხრილიდან შეჯამება</text>
+          <g class="badge badge-ai"><rect x="828" y="646" width="30" height="18" rx="4"/><text x="836" y="659">AI</text></g>
+        </g>
+        <g class="n-code">
+          <rect class="box" x="540" y="722" width="330" height="72" rx="10"/>
+          <rect class="tile" x="552" y="736" width="32" height="32" rx="8"/><use href="#i-stop" x="558" y="742" width="20" height="20"/>
+          <text class="t-title" x="596" y="746">Cancel task</text>
+          <text class="t-sub" x="596" y="766">აქტიური დავალების გაუქმება</text>
+          <text class="t-meta" x="596" y="784">Main Agent · tasks_active</text>
+          <g class="badge badge-code"><rect x="814" y="732" width="44" height="18" rx="4"/><text x="820" y="745">კოდი</text></g>
+        </g>
+
+        <!-- Shared: Reviewer -->
+        <g class="n-shared">
+          <rect class="box" x="930" y="150" width="270" height="168" rx="12"/>
+          <rect class="tile" x="944" y="164" width="32" height="32" rx="8"/><use href="#i-shield" x="950" y="170" width="20" height="20"/>
+          <text class="t-title" x="988" y="178">Reviewer Agent</text>
+          <text class="t-meta" x="988" y="194">StudyBuddy - Reviewer</text>
+          <text class="t-sub" x="946" y="226">მეორე AI ამოწმებს და ასწორებს:</text>
+          <text class="t-sub" x="946" y="246">სწორი პასუხი, ერთადერთობა,</text>
+          <text class="t-sub" x="946" y="266">ამოხსნა ↔ კრიტერიუმები</text>
+          <text class="t-meta" x="946" y="296">ჩავარდნისას ორიგინალი გადის</text>
+        </g>
+        <path class="wire-review" d="M870 242 C904 242 900 222 930 222"/>
+        <path class="wire-review" d="M870 414 C912 414 906 262 930 262"/>
+        <circle class="port" cx="930" cy="222" r="4"/><circle class="port" cx="930" cy="262" r="4"/>
+
+        <!-- Shared: Qdrant -->
+        <g class="n-data">
+          <rect class="box" x="930" y="348" width="270" height="196" rx="12"/>
+          <rect class="tile" x="944" y="362" width="32" height="32" rx="8"/><use href="#i-db" x="950" y="368" width="20" height="20"/>
+          <text class="t-title" x="988" y="376">ცოდნის ბაზა</text>
+          <text class="t-meta" x="988" y="392">Qdrant · course_search</text>
+          <text class="t-sub" x="946" y="424">სილაბუსი: 66 + 6 ლექცია</text>
+          <text class="t-sub" x="946" y="444">MDN, angular.dev, Sass, n8n docs</text>
+          <text class="t-sub" x="946" y="464">Gemini embeddings, 3072 განზ.</text>
+          <text class="t-meta" x="946" y="494">↑ Knowledge Loader</text>
+          <text class="t-meta" x="946" y="512">ერთჯერადი ჩატვირთვა</text>
+        </g>
+        <path class="wire-rag" d="M870 156 C914 156 900 400 930 400"/>
+        <path class="wire-rag" d="M870 236 C920 236 902 430 930 430"/>
+        <path class="wire-rag" d="M870 586 C914 586 902 470 930 470"/>
+
+        <!-- Shared: Tables -->
+        <g class="n-data">
+          <rect class="box" x="930" y="574" width="270" height="168" rx="12"/>
+          <rect class="tile" x="944" y="588" width="32" height="32" rx="8"/><use href="#i-table" x="950" y="594" width="20" height="20"/>
+          <text class="t-title" x="988" y="602">Data Tables</text>
+          <text class="t-meta" x="988" y="618">n8n-ის ცხრილები</text>
+          <text class="t-meta" x="946" y="650">quiz_sessions</text><text class="t-meta" x="1064" y="650">მიმდინარე ქვიზი</text>
+          <text class="t-meta" x="946" y="670">quiz_history</text><text class="t-meta" x="1064" y="670">ყოველი პასუხი</text>
+          <text class="t-meta" x="946" y="690">quiz_attempts</text><text class="t-meta" x="1064" y="690">ქულა, მცდელობა</text>
+          <text class="t-meta" x="946" y="710">tasks_active</text><text class="t-meta" x="1064" y="710">მიმდინარე დავალება</text>
+          <text class="t-meta" x="946" y="730">task_history</text><text class="t-meta" x="1064" y="730">შედეგები</text>
+        </g>
+        <path class="wire-rag" d="M870 672 C904 672 902 640 930 640"/>
+        <circle class="port" cx="930" cy="640" r="4"/>
+
+        <!-- Error alert -->
+        <g class="n-code">
+          <rect class="box" x="930" y="758" width="270" height="60" rx="12"/>
+          <rect class="tile" x="944" y="772" width="32" height="32" rx="8"/><use href="#i-alert" x="950" y="778" width="20" height="20"/>
+          <text class="t-title" x="988" y="786">Error Alert</text>
+          <text class="t-meta" x="988" y="804">ჩავარდნისას → Telegram</text>
+        </g>
+        <path class="wire-alert" d="M359 812 V842 H1065 V818"/>
+      </svg>
+    </div>
+
+    <div class="canvas" id="canvas-v1" hidden role="img" aria-label="StudyBuddy-ის არქიტექტურის სქემა: Telegram, Main Agent მარშრუტიზატორი, რვა workflow და საერთო სერვისები">
+      <svg viewBox="0 0 1200 850" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Telegram -->
+        <g class="n-plain">
+          <rect class="box" x="24" y="330" width="182" height="200" rx="12"/>
+          <text class="t-title" x="42" y="362">Telegram</text>
+          <text class="t-meta" x="42" y="382">სტუდენტის ჩატი</text>
+          <g class="chip"><rect x="42" y="400" width="146" height="30" rx="15"/><text x="58" y="420">✍️ ტექსტი / ბრძანება</text></g>
+          <g class="chip"><rect x="42" y="438" width="146" height="30" rx="15"/><text x="58" y="458">🎙️ ხმოვანი</text></g>
+          <g class="chip"><rect x="42" y="476" width="146" height="30" rx="15"/><text x="58" y="496">🔘 ღილაკი A–D</text></g>
+        </g>
+        <path class="wire" d="M206 430 H252"/>
+        <circle class="port" cx="252" cy="430" r="4"/>
+
+        <!-- Router -->
+        <g class="n-router">
+          <rect class="box" x="252" y="40" width="214" height="772" rx="14"/>
+          <text class="t-title" x="272" y="72">Main Agent</text>
+          <text class="t-meta" x="272" y="92">Telegram Trigger → Switch</text>
+          <text class="t-route" x="452" y="160" text-anchor="end">ჩვეულებრივი კითხვა</text>
+          <text class="t-route-cmd" x="452" y="246" text-anchor="end">/quiz თემა</text>
+          <text class="t-route" x="452" y="332" text-anchor="end">ღილაკი A–D · 🔁 · 🆕</text>
+          <text class="t-route-cmd" x="452" y="418" text-anchor="end">/task თემა დონე</text>
+          <text class="t-route" x="452" y="504" text-anchor="end">კოდი (აქტიური დავალება)</text>
+          <text class="t-route" x="452" y="590" text-anchor="end">ხმოვანი შეტყობინება</text>
+          <text class="t-route-cmd" x="452" y="676" text-anchor="end">/stats</text>
+          <text class="t-route-cmd" x="452" y="762" text-anchor="end">/skip</text>
+        </g>
+
+        <!-- Router to workflows -->
+        <g>
+          <path class="wire" d="M466 156 H540"/><path class="wire" d="M466 242 H540"/>
+          <path class="wire" d="M466 328 H540"/><path class="wire" d="M466 414 H540"/>
+          <path class="wire" d="M466 500 H540"/><path class="wire" d="M466 586 H540"/>
+          <path class="wire" d="M466 672 H540"/><path class="wire" d="M466 758 H540"/>
+          <circle class="port" cx="466" cy="156" r="4"/><circle class="port" cx="466" cy="242" r="4"/>
+          <circle class="port" cx="466" cy="328" r="4"/><circle class="port" cx="466" cy="414" r="4"/>
+          <circle class="port" cx="466" cy="500" r="4"/><circle class="port" cx="466" cy="586" r="4"/>
+          <circle class="port" cx="466" cy="672" r="4"/><circle class="port" cx="466" cy="758" r="4"/>
+        </g>
+
+        <!-- Workflow cards -->
+        <g class="n-agent">
+          <rect class="box" x="540" y="120" width="306" height="72" rx="10"/>
+          <text class="t-title" x="556" y="144">Teacher Agent</text>
+          <text class="t-sub" x="556" y="164">პასუხი მასალიდან და /notes კონსპექტი</text>
+          <text class="t-meta" x="556" y="182">Main Agent · მეხსიერება 10 შეტყობინება</text>
+          <g class="badge badge-ai"><rect x="804" y="130" width="30" height="18" rx="4"/><text x="812" y="143">AI</text></g>
+        </g>
+        <g class="n-agent">
+          <rect class="box" x="540" y="206" width="306" height="72" rx="10"/>
+          <text class="t-title" x="556" y="230">Quizmaster Agent</text>
+          <text class="t-sub" x="556" y="250">5 კითხვა, სუსტ თემებზე ფოკუსით</text>
+          <text class="t-meta" x="556" y="268">Quiz Start · history → sessions</text>
+          <g class="badge badge-ai"><rect x="804" y="216" width="30" height="18" rx="4"/><text x="812" y="229">AI</text></g>
+        </g>
+        <g class="n-code">
+          <rect class="box" x="540" y="292" width="306" height="72" rx="10"/>
+          <text class="t-title" x="556" y="316">Quiz Answer</text>
+          <text class="t-sub" x="556" y="336">პასუხს კოდი ამოწმებს, ქულა და ისტორია</text>
+          <text class="t-meta" x="556" y="354">quiz_sessions · history · attempts</text>
+          <g class="badge badge-code"><rect x="790" y="302" width="44" height="18" rx="4"/><text x="796" y="315">კოდი</text></g>
+        </g>
+        <g class="n-agent">
+          <rect class="box" x="540" y="378" width="306" height="72" rx="10"/>
+          <text class="t-title" x="556" y="402">Trainer Agent</text>
+          <text class="t-sub" x="556" y="422">კოდის დავალება 3 დონეზე</text>
+          <text class="t-meta" x="556" y="440">Task Start → tasks_active</text>
+          <g class="badge badge-ai"><rect x="804" y="388" width="30" height="18" rx="4"/><text x="812" y="401">AI</text></g>
+        </g>
+        <g class="n-agent">
+          <rect class="box" x="540" y="464" width="306" height="72" rx="10"/>
+          <text class="t-title" x="556" y="488">Checker Agent + Decide</text>
+          <text class="t-sub" x="556" y="508">აფასებს კოდს, აძლევს მინიშნებას</text>
+          <text class="t-meta" x="556" y="526">Task Check · 3 ცდა → task_history</text>
+          <g class="badge badge-ai"><rect x="804" y="474" width="30" height="18" rx="4"/><text x="812" y="487">AI</text></g>
+        </g>
+        <g class="n-agent">
+          <rect class="box" x="540" y="550" width="306" height="72" rx="10"/>
+          <text class="t-title" x="556" y="574">Voice Agent</text>
+          <text class="t-sub" x="556" y="594">ხმა → ტექსტი → პასუხი → ხმა</text>
+          <text class="t-meta" x="556" y="612">Voice · Scribe v3 → Haiku → Gemini TTS</text>
+          <g class="badge badge-ai"><rect x="804" y="560" width="30" height="18" rx="4"/><text x="812" y="573">AI</text></g>
+        </g>
+        <g class="n-agent">
+          <rect class="box" x="540" y="636" width="306" height="72" rx="10"/>
+          <text class="t-title" x="556" y="660">Analyst Agent</text>
+          <text class="t-sub" x="556" y="680">პროგრესი: რიცხვებს კოდი ითვლის</text>
+          <text class="t-meta" x="556" y="698">Stats · 3 ცხრილიდან შეჯამება</text>
+          <g class="badge badge-ai"><rect x="804" y="646" width="30" height="18" rx="4"/><text x="812" y="659">AI</text></g>
+        </g>
+        <g class="n-code">
+          <rect class="box" x="540" y="722" width="306" height="72" rx="10"/>
+          <text class="t-title" x="556" y="746">Cancel task</text>
+          <text class="t-sub" x="556" y="766">აქტიური დავალების გაუქმება</text>
+          <text class="t-meta" x="556" y="784">Main Agent · tasks_active</text>
+          <g class="badge badge-code"><rect x="790" y="732" width="44" height="18" rx="4"/><text x="796" y="745">კოდი</text></g>
+        </g>
+
+        <!-- Shared: Reviewer -->
+        <g class="n-shared">
+          <rect class="box" x="918" y="150" width="260" height="168" rx="12"/>
+          <text class="t-title" x="936" y="180">Reviewer Agent</text>
+          <text class="t-meta" x="936" y="200">StudyBuddy - Reviewer</text>
+          <text class="t-sub" x="936" y="226">მეორე AI ამოწმებს და ასწორებს:</text>
+          <text class="t-sub" x="936" y="246">სწორი პასუხი, ერთადერთობა,</text>
+          <text class="t-sub" x="936" y="266">ამოხსნა ↔ კრიტერიუმები</text>
+          <text class="t-meta" x="936" y="296">ჩავარდნისას ორიგინალი გადის</text>
+        </g>
+        <path class="wire-review" d="M846 242 C884 242 884 222 918 222"/>
+        <path class="wire-review" d="M846 414 C892 414 886 262 918 262"/>
+        <circle class="port" cx="918" cy="222" r="4"/><circle class="port" cx="918" cy="262" r="4"/>
+
+        <!-- Shared: Qdrant -->
+        <g class="n-data">
+          <rect class="box" x="918" y="348" width="260" height="196" rx="12"/>
+          <text class="t-title" x="936" y="378">ცოდნის ბაზა</text>
+          <text class="t-meta" x="936" y="398">Qdrant · course_search</text>
+          <text class="t-sub" x="936" y="424">სილაბუსი: 66 + 6 ლექცია</text>
+          <text class="t-sub" x="936" y="444">MDN, angular.dev, Sass, n8n docs</text>
+          <text class="t-sub" x="936" y="464">Gemini embeddings, 3072 განზ.</text>
+          <text class="t-meta" x="936" y="494">↑ Knowledge Loader</text>
+          <text class="t-meta" x="936" y="512">ერთჯერადი ჩატვირთვა</text>
+        </g>
+        <path class="wire-rag" d="M846 156 C890 156 878 400 918 400"/>
+        <path class="wire-rag" d="M846 236 C896 236 880 430 918 430"/>
+        <path class="wire-rag" d="M846 586 C890 586 880 470 918 470"/>
+
+        <!-- Shared: Tables -->
+        <g class="n-data">
+          <rect class="box" x="918" y="574" width="260" height="168" rx="12"/>
+          <text class="t-title" x="936" y="604">Data Tables</text>
+          <text class="t-meta" x="936" y="624">n8n-ის ჩაშენებული ცხრილები</text>
+          <text class="t-meta" x="936" y="650">quiz_sessions</text><text class="t-meta" x="1050" y="650">მიმდინარე ქვიზი</text>
+          <text class="t-meta" x="936" y="670">quiz_history</text><text class="t-meta" x="1050" y="670">ყოველი პასუხი</text>
+          <text class="t-meta" x="936" y="690">quiz_attempts</text><text class="t-meta" x="1050" y="690">ქულა, მცდელობა</text>
+          <text class="t-meta" x="936" y="710">tasks_active</text><text class="t-meta" x="1050" y="710">მიმდინარე დავალება</text>
+          <text class="t-meta" x="936" y="730">task_history</text><text class="t-meta" x="1050" y="730">შედეგები</text>
+        </g>
+        <path class="wire-rag" d="M846 672 C884 672 884 640 918 640"/>
+        <circle class="port" cx="918" cy="640" r="4"/>
+
+        <!-- Error alert -->
+        <g class="n-code">
+          <rect class="box" x="918" y="760" width="260" height="56" rx="12"/>
+          <text class="t-title" x="936" y="784">Error Alert</text>
+          <text class="t-meta" x="936" y="804">ჩავარდნისას შეტყობინება Telegram-ში</text>
+        </g>
+        <path class="wire-alert" d="M359 812 V832 H1048 V816"/>
+      </svg>
+    </div>
+  </section>
+
+  <section style="display:grid; gap:18px">
+    <div class="section-head">
+      <h2>შვიდი აგენტი</h2>
+      <p>ყველა აგენტი Claude Haiku 5.5-ზე მუშაობს. თითოეულს ერთი სამუშაო აქვს და საკუთარი წესები.</p>
+    </div>
+    <div class="agents">
+      <article class="agent">
+        <h3>Teacher Agent <small>Main Agent</small></h3>
+        <p>პასუხობს კურსის კითხვებს და ადგენს <span class="mono">/notes</span> კონსპექტს ფიქსირებული ფორმით.</p>
+        <dl><dt>ხელსაწყო</dt><dd>course_search, მეხსიერება</dd></dl>
+        <div class="rule">პასუხის ბოლოს წყარო: ლექციის ნომერი და დოკუმენტი.</div>
+      </article>
+      <article class="agent">
+        <h3>Quizmaster Agent <small>Quiz Start</small></h3>
+        <p>წერს 5 კითხვას. ისტორიიდან იღებს, სად შეცდა სტუდენტი, და 3 კითხვას იმ ცნებებზე აგებს.</p>
+        <dl><dt>ხელსაწყო</dt><dd>course_search</dd></dl>
+        <div class="rule">სწორ პასუხს AI კი არა, კოდი ამოწმებს.</div>
+      </article>
+      <article class="agent">
+        <h3>Trainer Agent <small>Task Start</small></h3>
+        <p>ქმნის კოდის დავალებას სამ დონეზე: აღწერა, საწყისი კოდი, ამოხსნა და კრიტერიუმები.</p>
+        <dl><dt>შედეგი</dt><dd>JSON → tasks_active</dd></dl>
+        <div class="rule">ამოხსნა სტუდენტს მხოლოდ მესამე ჩავარდნის შემდეგ ჩანს.</div>
+      </article>
+      <article class="agent">
+        <h3>Checker Agent <small>Task Check</small></h3>
+        <p>სტუდენტის კოდს კრიტერიუმებით აფასებს, არა სიტყვასიტყვით. აძლევს მინიშნებას პასუხის გამოუმჟღავნებლად.</p>
+        <dl><dt>ტემპერატურა</dt><dd>0, სტაბილური შეფასებისთვის</dd></dl>
+        <div class="rule">ცდებს და დასრულებას Decide კოდი ითვლის.</div>
+      </article>
+      <article class="agent">
+        <h3>Voice Agent <small>Voice</small></h3>
+        <p>ხმოვან კითხვაზე მოკლე, ყურით გასაგებ პასუხს წერს, რომელიც ხმად გარდაიქმნება.</p>
+        <dl><dt>ხმა</dt><dd>ElevenLabs Scribe v3 → Gemini TTS</dd></dl>
+        <div class="rule">ჯერ ტექსტი მიდის, მერე აუდიო. ხმის ჩავარდნა პასუხს არ აჩერებს.</div>
+      </article>
+      <article class="agent">
+        <h3>Analyst Agent <small>Stats</small></h3>
+        <p>სამი ცხრილიდან ადგენს პროგრესს: ქულები, გაუმჯობესება, ძლიერი და სუსტი თემა, რჩევა.</p>
+        <dl><dt>მონაცემი</dt><dd>quiz_history, quiz_attempts, task_history</dd></dl>
+        <div class="rule">ყველა რიცხვს კოდი ითვლის, AI მხოლოდ ხსნის.</div>
+      </article>
+      <article class="agent reviewer">
+        <h3>Reviewer Agent <small>Reviewer</small></h3>
+        <p>Quizmaster-ისა და Trainer-ის შედეგს ამოწმებს და ასწორებს, სანამ სტუდენტამდე მივა.</p>
+        <dl><dt>ტიპები</dt><dd>quiz · task · answer · voice · stats</dd></dl>
+        <div class="rule">თუ თვითონ ჩავარდა, ორიგინალი უცვლელად გადის.</div>
+      </article>
+    </div>
+  </section>
+
+  <section style="display:grid; gap:18px">
+    <div class="section-head">
+      <h2>ერთი მოთხოვნის გზა</h2>
+      <p>სამი მთავარი სცენარი ნაბიჯ-ნაბიჯ, ისე, როგორც n8n-ში ხდება.</p>
+    </div>
+    <div class="flows">
+      <article class="flow">
+        <h3><code>/quiz flexbox</code></h3>
+        <ol>
+          <li>Switch აგზავნის Quiz Start-ში.</li>
+          <li>quiz_history-დან იკითხება წინა შეცდომები ამ თემაზე.</li>
+          <li>Quizmaster ბაზაში ეძებს მასალას და წერს 5 კითხვას.</li>
+          <li>Reviewer ამოწმებს და, საჭიროებისას, ასწორებს.</li>
+          <li>კოდი ურევს ვარიანტებს და ინახავს სესიას.</li>
+          <li>Telegram-ში მოდის კითხვა A–D ღილაკებით.</li>
+          <li>ყოველ პასუხს კოდი ამოწმებს და ისტორიაში წერს.</li>
+          <li>ბოლოს ქულა, წინა მცდელობასთან შედარება, 🔁 და 🆕.</li>
+        </ol>
+      </article>
+      <article class="flow">
+        <h3><code>/task flexbox 2</code></h3>
+        <ol>
+          <li>Trainer წერს დავალებას, ამოხსნას და კრიტერიუმებს.</li>
+          <li>Reviewer ამოწმებს, რომ ამოხსნა კრიტერიუმებს აკმაყოფილებს.</li>
+          <li>დავალება ინახება tasks_active-ში და მიდის Telegram-ში.</li>
+          <li>სტუდენტის შემდეგი ტექსტი კოდად ითვლება.</li>
+          <li>Checker აფასებს, Decide ითვლის ცდას.</li>
+          <li>✅ სწორია, ან 💡 მინიშნება, ან მესამე ცდაზე ამოხსნა.</li>
+          <li>შედეგი იწერება task_history-ში.</li>
+        </ol>
+      </article>
+      <article class="flow">
+        <h3><code>🎙️ ხმოვანი</code></h3>
+        <ol>
+          <li>Switch ცნობს ხმას და იძახებს Voice-ს.</li>
+          <li>Telegram-იდან იტვირთება ხმოვანი ფაილი.</li>
+          <li>ElevenLabs Scribe v3 ქართულ ხმას ტექსტად აქცევს.</li>
+          <li>Voice Agent ბაზიდან მოკლე პასუხს წერს.</li>
+          <li>მოდის ტექსტი: «🎙️ გავიგე: …» და პასუხი.</li>
+          <li>Gemini TTS ახმოვანებს, კოდი WAV-ს ამზადებს.</li>
+          <li>მოდის ხმოვანი პასუხი.</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <section style="display:grid; gap:18px">
+    <div class="section-head">
+      <h2>დიზაინის წესები</h2>
+    </div>
+    <div class="principles">
+      <div class="principle"><h3>AI წერს, კოდი წყვეტს</h3><p>ქვიზის ქულა, ცდების რაოდენობა და სტატისტიკა კოდით ითვლება. ასე შედეგი ყოველთვის ზუსტია.</p></div>
+      <div class="principle"><h3>ორი AI ერთმანეთს ამოწმებს</h3><p>Reviewer ქვიზსა და დავალებას გადაამოწმებს, სანამ სტუდენტი დაინახავს.</p></div>
+      <div class="principle"><h3>პასუხი მასალიდან</h3><p>RAG: აგენტი ჯერ ეძებს Qdrant-ში და პასუხში ლექციის ნომერს ასახელებს.</p></div>
+      <div class="principle"><h3>ჩავარდნა ბოტს არ აჩერებს</h3><p>Reviewer და ხმა fail-open რეჟიმშია, ხოლო ნებისმიერ შეცდომაზე Error Alert Telegram-ში მოდის.</p></div>
+    </div>
+  </section>
+
+  <section style="display:grid; gap:14px">
+    <div class="section-head"><h2>ტექნოლოგიები</h2></div>
+    <div class="stack">
+      <span>n8n Cloud</span><span>Telegram Bot API</span><span>Claude Haiku 5.5</span><span>Qdrant Cloud</span>
+      <span>Gemini embedding (3072)</span><span>Gemini 3.8 Flash TTS</span><span>ElevenLabs Scribe v3</span><span>n8n Data Tables</span>
+    </div>
+    <div class="tables-wrap">
+      <table class="tables">
+        <thead><tr><th>ბრძანება</th><th>რას აკეთებს</th></tr></thead>
+        <tbody>
+          <tr><td>ჩვეულებრივი ტექსტი</td><td>პასუხი კურსის მასალიდან, წყაროს მითითებით</td></tr>
+          <tr><td>/notes თემა</td><td>კონსპექტი: მთავარი იდეა, ცნებები, მაგალითი, ხშირი შეცდომა</td></tr>
+          <tr><td>/quiz თემა</td><td>5 კითხვიანი ქვიზი ღილაკებით, განმეორება და ახალი ქვიზი სუსტ თემებზე</td></tr>
+          <tr><td>/task თემა 1–3</td><td>კოდის დავალება შემოწმებით და მინიშნებით</td></tr>
+          <tr><td>/skip</td><td>აქტიური დავალების გაუქმება</td></tr>
+          <tr><td>/stats</td><td>პროგრესის შეჯამება და რჩევა</td></tr>
+          <tr><td>🎙️ ხმოვანი</td><td>ხმოვან კითხვაზე ტექსტური და ხმოვანი პასუხი</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+  (function(){
+    var btns = document.querySelectorAll('.variant button');
+    function show(v){
+      document.getElementById('canvas-v1').hidden = v !== 'v1';
+      document.getElementById('canvas-v2').hidden = v !== 'v2';
+      btns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'); });
+      try { localStorage.setItem('sb-variant', v); } catch(e){}
+    }
+    btns.forEach(function(b){ b.addEventListener('click', function(){ show(b.dataset.v); }); });
+    var saved = null; try { saved = localStorage.getItem('sb-variant'); } catch(e){}
+    if (saved === 'v1') show('v1');
+  })();
+  </script>
+
+  <footer>გიორგი ქოქაშვილი · IT Academy STEP · n8n კურსის საგამოცდო პროექტი · დეკემბერი 2026</footer>
+</div>

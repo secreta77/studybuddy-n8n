@@ -1,0 +1,489 @@
+{
+  "name": "StudyBuddy - Task Check",
+  "id": "ntMHjqiS0pqjyNmH",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "chat_id"
+            },
+            {
+              "name": "text"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7044ade4-8760-545c-a326-01ffdc4a4d0b",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "LwyT1v6H3apk2p3w",
+          "mode": "list",
+          "cachedResultName": "tasks_active"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $json.chat_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "acd086a4-74ad-5e2b-9040-d26b97ffc2b9",
+      "name": "Get active task",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=დავალება: {{ JSON.parse($json.task_text).description }}\n\nკრიტერიუმები:\n- {{ JSON.parse($json.task_text).criteria.join('\\n- ') }}\n\nსწორი ამოხსნა (მხოლოდ შენთვის): {{ JSON.parse($json.task_text).solution }}\n\nცდა: {{ $json.attempts + 1 }} / 3\n\nსტუდენტის კოდი:\n{{ $('When Executed by Another Workflow').first().json.text }}",
+        "options": {
+          "systemMessage": "შენ ხარ Front-End კურსის მწვრთნელი, რომელიც სტუდენტის კოდს ამოწმებს.\n\nწესები:\n- შეაფასე კოდი კრიტერიუმებით. ამოხსნა შეიძლება სხვანაირად იყოს დაწერილი, თუ კრიტერიუმებს აკმაყოფილებს, ის სწორია.\n- ფორმატირება, ინტერვალები და თვისებების თანმიმდევრობა არ აქვს მნიშვნელობა.\n- თუ კოდი არ არის ამოხსნის მცდელობა (მაგ. კითხვაა ან უაზრო ტექსტი), correct არის false და feedback-ში სთხოვე კოდის გამოგზავნა.\n- სწორი ამოხსნა სტუდენტს არასოდეს აჩვენო და feedback-ში ან hint-ში არ გადმოწერო.\n- hint უნდა მიუთითებდეს მიმართულებას, მაგრამ პასუხს პირდაპირ არ ამბობდეს.\n- მიმართე სტუდენტს მხოლოდ \"შენ\"-ით (მაგ. \"გაქვს\", \"დაწერე\"), არასოდეს \"თქვენ\"-ით.\n- ტექსტი დაწერე ქართულად, მარტივი სიტყვებით. Markdown სიმბოლოები არ გამოიყენო.\n- პასუხი დააბრუნე მხოლოდ სუფთა JSON-ის სახით, სხვა ტექსტის გარეშე.\n\nJSON ფორმატი:\n{\n  \"correct\": true ან false,\n  \"feedback\": \"1-2 წინადადება: რა არის სწორად და რა აკლია\",\n  \"hint\": \"მოკლე მინიშნება შემდეგი ცდისთვის\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        464,
+        -64
+      ],
+      "id": "ac675f24-0034-515c-96c3-aaf89a97a6e8",
+      "name": "Checker Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 800,
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        320,
+        208
+      ],
+      "id": "8a56c70d-e67e-5f9a-a19f-7c16f6402826",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "AH91veWOiw3SOxBj",
+          "name": "Anthropic - StudyBuddy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const row = $('Get active task').first().json;\nconst out = String($input.first().json.output ?? '');\nconst trig = $('When Executed by Another Workflow').first().json;\n\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n\nlet result;\ntry {\n  result = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1));\n} catch (e) {\n  return [{ json: { ok: false, chat_id: String(trig.chat_id), finished: false, messageText: 'ვერ შევამოწმე, სცადე თავიდან.' } }];\n}\n\nconst task = JSON.parse(row.task_text);\nconst attempts = (row.attempts ?? 0) + 1;\nconst correct = result.correct === true;\nconst maxAttempts = 3;\n\nlet messageText;\nlet finished = false;\nlet solved = false;\n\nif (correct) {\n  finished = true;\n  solved = true;\n  messageText = `✅ <b>სწორია!</b>\\n\\n${esc(result.feedback)}\\n\\nცდების რაოდენობა: ${attempts}\\n\\nგინდა კიდევ ერთი? დაწერე /task ${esc(row.topic)} ${Math.min(row.level + 1, 3)}`;\n} else if (attempts >= maxAttempts) {\n  finished = true;\n  messageText = `❌ <b>ვერ გამოვიდა, მაგრამ არაუშავს.</b>\\n\\n${esc(result.feedback)}\\n\\n<b>სწორი ამოხსნა:</b>\\n<pre>${esc(task.solution)}</pre>\\n\\nსცადე ახალი: /task ${esc(row.topic)} ${row.level}`;\n} else {\n  messageText = `❌ <b>ჯერ არა</b> (ცდა ${attempts}/${maxAttempts})\\n\\n${esc(result.feedback)}\\n\\n💡 <b>მინიშნება:</b> ${esc(result.hint)}\\n\\nგამომიგზავნე გასწორებული კოდი.`;\n}\n\nreturn [{\n  json: {\n    ok: true,\n    chat_id: String(trig.chat_id),\n    topic: row.topic,\n    level: row.level,\n    attempts,\n    solved,\n    finished,\n    messageText,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "54649660-9d43-5771-87c6-ae0373c6a69e",
+      "name": "Decide"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2ab3dd63-94ae-5516-9ab1-7d90f6879572",
+              "leftValue": "={{ $json.finished }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "3b66a041-cce3-540c-84c3-023c682e9a04",
+      "name": "Finished?"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "XU8Qi5h2UIAbwjok",
+          "mode": "list",
+          "cachedResultName": "task_history"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "solved": "={{ $json.solved }}",
+            "chat_id": "={{ $json.chat_id }}",
+            "topic": "={{ $json.topic }}",
+            "level": "={{ $json.level }}",
+            "attempts": "={{ $json.attempts }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "attempts",
+              "displayName": "attempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "solved",
+              "displayName": "solved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1232,
+        -144
+      ],
+      "id": "81ec495a-4ac6-598b-9b3b-e5df33e7cd0c",
+      "name": "Save to history"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "LwyT1v6H3apk2p3w",
+          "mode": "list",
+          "cachedResultName": "tasks_active"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $('Decide').first().json.chat_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1424,
+        -176
+      ],
+      "id": "0ce0f0e4-313e-5b94-ba54-0506edee2659",
+      "name": "Clear active task"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "LwyT1v6H3apk2p3w",
+          "mode": "list",
+          "cachedResultName": "tasks_active"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $json.chat_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "attempts": "={{ $json.attempts }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "task_text",
+              "displayName": "task_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "attempts",
+              "displayName": "attempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1296,
+        128
+      ],
+      "id": "979346ed-44a1-5e0e-8d56-91dccc900f16",
+      "name": "Save attempts"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Decide').first().json.chat_id }}",
+        "text": "={{ $('Decide').first().json.messageText }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1808,
+        32
+      ],
+      "id": "01eabbc0-9ae5-507c-b2f0-abfd3d33047f",
+      "name": "Send result",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get active task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get active task": {
+      "main": [
+        [
+          {
+            "node": "Checker Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checker Agent": {
+      "main": [
+        [
+          {
+            "node": "Decide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide": {
+      "main": [
+        [
+          {
+            "node": "Finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finished?": {
+      "main": [
+        [
+          {
+            "node": "Save to history",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save attempts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to history": {
+      "main": [
+        [
+          {
+            "node": "Clear active task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear active task": {
+      "main": [
+        [
+          {
+            "node": "Send result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save attempts": {
+      "main": [
+        [
+          {
+            "node": "Send result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Checker Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

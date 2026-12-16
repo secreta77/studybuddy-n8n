@@ -1,0 +1,320 @@
+{
+  "name": "StudyBuddy - Knowledge Loader",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "23bd5bc3-b58c-47a6-8a5f-ed890f4f65e8",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "const sources = [\n  {\"lecture\": 1, \"title\": \"HTML skeleton\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/structuring_content/basic_html_syntax/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/structuring_content/basic_html_syntax\"},\n  {\"lecture\": 2, \"title\": \"Headings and paragraphs\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/structuring_content/headings_and_paragraphs/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/structuring_content/headings_and_paragraphs\"},\n  {\"lecture\": 2, \"title\": \"Lists\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/structuring_content/lists/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/structuring_content/lists\"},\n  {\"lecture\": 3, \"title\": \"HTML tables\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/structuring_content/html_table_basics/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/structuring_content/html_table_basics\"},\n  {\"lecture\": 3, \"title\": \"CSS getting started\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/styling_basics/getting_started/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/styling_basics/getting_started\"},\n  {\"lecture\": 3, \"title\": \"CSS selectors\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/styling_basics/basic_selectors/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/styling_basics/basic_selectors\"},\n  {\"lecture\": 4, \"title\": \"Text styling\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/text_styling/fundamentals/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/text_styling/fundamentals\"},\n  {\"lecture\": 4, \"title\": \"CSS values and units\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/styling_basics/values_and_units/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/styling_basics/values_and_units\"},\n  {\"lecture\": 5, \"title\": \"Box model\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/styling_basics/box_model/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/styling_basics/box_model\"},\n  {\"lecture\": 5, \"title\": \"Floats\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/css_layout/floats/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/css_layout/floats\"},\n  {\"lecture\": 6, \"title\": \"HTML forms\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/structuring_content/html_forms/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/structuring_content/html_forms\"},\n  {\"lecture\": 6, \"title\": \"Form controls\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/extensions/forms/basic_native_form_controls/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/extensions/forms/basic_native_form_controls\"},\n  {\"lecture\": 7, \"title\": \"Flexbox\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/css_layout/flexbox/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/css_layout/flexbox\"},\n  {\"lecture\": 7, \"title\": \"Flexbox basic concepts\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/css/guides/flexible_box_layout/basic_concepts/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/css/guides/flexible_box_layout/basic_concepts\"},\n  {\"lecture\": 9, \"title\": \"Semantic HTML structure\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/structuring_content/structuring_documents/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/structuring_content/structuring_documents\"},\n  {\"lecture\": 10, \"title\": \"Positioning\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/css_layout/positioning/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/css_layout/positioning\"},\n  {\"lecture\": 10, \"title\": \"z-index\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/css/reference/properties/z-index/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/css/reference/properties/z-index\"},\n  {\"lecture\": 12, \"title\": \"Responsive design\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/css_layout/responsive_design/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/css_layout/responsive_design\"},\n  {\"lecture\": 12, \"title\": \"Media queries\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/css_layout/media_queries/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/css_layout/media_queries\"},\n  {\"lecture\": 14, \"title\": \"Pseudo-classes and pseudo-elements\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/styling_basics/pseudo_classes_and_elements/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/styling_basics/pseudo_classes_and_elements\"},\n  {\"lecture\": 15, \"title\": \"CSS animations\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/css/guides/animations/using/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/css/guides/animations/using\"},\n  {\"lecture\": 15, \"title\": \"CSS transitions\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/css/guides/transitions/using/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/css/guides/transitions/using\"},\n  {\"lecture\": 15, \"title\": \"CSS transform\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/css/reference/properties/transform/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/css/reference/properties/transform\"},\n  {\"lecture\": 17, \"title\": \"CSS grid\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/css_layout/grids/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/css_layout/grids\"},\n  {\"lecture\": 24, \"title\": \"What is JavaScript\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/what_is_javascript/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/what_is_javascript\"},\n  {\"lecture\": 24, \"title\": \"Variables\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/variables/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/variables\"},\n  {\"lecture\": 25, \"title\": \"Conditionals\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/conditionals/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/conditionals\"},\n  {\"lecture\": 26, \"title\": \"Math in JavaScript\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/math/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/math\"},\n  {\"lecture\": 26, \"title\": \"Strings\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/strings/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/strings\"},\n  {\"lecture\": 26, \"title\": \"String methods\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/useful_string_methods/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/useful_string_methods\"},\n  {\"lecture\": 27, \"title\": \"Loops\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/loops/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/loops\"},\n  {\"lecture\": 28, \"title\": \"Arrays\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/arrays/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/arrays\"},\n  {\"lecture\": 30, \"title\": \"Functions\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/functions/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/functions\"},\n  {\"lecture\": 30, \"title\": \"Return values\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/return_values/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/return_values\"},\n  {\"lecture\": 32, \"title\": \"Arrow functions\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/javascript/reference/functions/arrow_functions/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/javascript/reference/functions/arrow_functions\"},\n  {\"lecture\": 32, \"title\": \"Array filter\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/javascript/reference/global_objects/array/filter/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/javascript/reference/global_objects/array/filter\"},\n  {\"lecture\": 32, \"title\": \"Array map\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/javascript/reference/global_objects/array/map/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/javascript/reference/global_objects/array/map\"},\n  {\"lecture\": 33, \"title\": \"Objects\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/object_basics/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/object_basics\"},\n  {\"lecture\": 34, \"title\": \"Date\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/javascript/reference/global_objects/date/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/javascript/reference/global_objects/date\"},\n  {\"lecture\": 34, \"title\": \"setTimeout\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/window/settimeout/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/api/window/settimeout\"},\n  {\"lecture\": 35, \"title\": \"DOM scripting\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/dom_scripting/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/dom_scripting\"},\n  {\"lecture\": 35, \"title\": \"Events\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/events/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/events\"},\n  {\"lecture\": 36, \"title\": \"classList\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/element/classlist/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/api/element/classlist\"},\n  {\"lecture\": 38, \"title\": \"Regular expressions\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/javascript/guide/regular_expressions/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/javascript/guide/regular_expressions\"},\n  {\"lecture\": 39, \"title\": \"JSON\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/json/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/json\"},\n  {\"lecture\": 39, \"title\": \"Fetch and network requests\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/core/scripting/network_requests/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/core/scripting/network_requests\"},\n  {\"lecture\": 40, \"title\": \"Asynchronous JavaScript\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/extensions/async_js/introducing/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/extensions/async_js/introducing\"},\n  {\"lecture\": 40, \"title\": \"Promises\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/extensions/async_js/promises/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/extensions/async_js/promises\"},\n  {\"lecture\": 41, \"title\": \"Web Storage (localStorage)\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/web_storage_api/using_the_web_storage_api/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/api/web_storage_api/using_the_web_storage_api\"},\n  {\"lecture\": 42, \"title\": \"Classes\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/javascript/reference/classes/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/web/javascript/reference/classes\"},\n  {\"lecture\": 42, \"title\": \"Classes in JavaScript (OOP)\", \"source\": \"MDN\", \"url\": \"https://raw.githubusercontent.com/mdn/content/main/files/en-us/learn_web_development/extensions/advanced_javascript_objects/classes_in_javascript/index.md\", \"link\": \"https://developer.mozilla.org/en-US/docs/learn_web_development/extensions/advanced_javascript_objects/classes_in_javascript\"},\n  {\"lecture\": 45, \"title\": \"Angular components\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/introduction/essentials/components.md\", \"link\": \"https://angular.dev/introduction/essentials/components\"},\n  {\"lecture\": 47, \"title\": \"Data binding\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/templates/binding.md\", \"link\": \"https://angular.dev/guide/templates/binding\"},\n  {\"lecture\": 47, \"title\": \"Two-way binding\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/templates/two-way-binding.md\", \"link\": \"https://angular.dev/guide/templates/two-way-binding\"},\n  {\"lecture\": 48, \"title\": \"Control flow (@if, @for, @switch)\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/templates/control-flow.md\", \"link\": \"https://angular.dev/guide/templates/control-flow\"},\n  {\"lecture\": 49, \"title\": \"Component inputs\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/components/inputs.md\", \"link\": \"https://angular.dev/guide/components/inputs\"},\n  {\"lecture\": 49, \"title\": \"Component outputs\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/components/outputs.md\", \"link\": \"https://angular.dev/guide/components/outputs\"},\n  {\"lecture\": 51, \"title\": \"Directives overview\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/directives/overview.md\", \"link\": \"https://angular.dev/guide/directives\"},\n  {\"lecture\": 51, \"title\": \"Attribute directives\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/directives/attribute-directives.md\", \"link\": \"https://angular.dev/guide/directives/attribute-directives\"},\n  {\"lecture\": 52, \"title\": \"Defining routes\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/routing/define-routes.md\", \"link\": \"https://angular.dev/guide/routing/define-routes\"},\n  {\"lecture\": 52, \"title\": \"Reading route state (params, query params)\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/routing/read-route-state.md\", \"link\": \"https://angular.dev/guide/routing/read-route-state\"},\n  {\"lecture\": 53, \"title\": \"Route guards\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/routing/route-guards.md\", \"link\": \"https://angular.dev/guide/routing/route-guards\"},\n  {\"lecture\": 54, \"title\": \"Services\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/di/creating-and-using-services.md\", \"link\": \"https://angular.dev/guide/di/creating-and-using-services\"},\n  {\"lecture\": 54, \"title\": \"Dependency injection\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/di/overview.md\", \"link\": \"https://angular.dev/guide/di\"},\n  {\"lecture\": 55, \"title\": \"HttpClient setup\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/http/setup.md\", \"link\": \"https://angular.dev/guide/http/setup\"},\n  {\"lecture\": 55, \"title\": \"Making HTTP requests\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/http/making-requests.md\", \"link\": \"https://angular.dev/guide/http/making-requests\"},\n  {\"lecture\": 56, \"title\": \"Signals\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/signals/overview.md\", \"link\": \"https://angular.dev/guide/signals\"},\n  {\"lecture\": 57, \"title\": \"effect()\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/signals/effect.md\", \"link\": \"https://angular.dev/guide/signals/effect\"},\n  {\"lecture\": 58, \"title\": \"Template-driven forms\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/forms/template-driven-forms.md\", \"link\": \"https://angular.dev/guide/forms/template-driven-forms\"},\n  {\"lecture\": 59, \"title\": \"Reactive forms\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/forms/reactive-forms.md\", \"link\": \"https://angular.dev/guide/forms/reactive-forms\"},\n  {\"lecture\": 60, \"title\": \"Pipes\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/templates/pipes.md\", \"link\": \"https://angular.dev/guide/templates/pipes\"},\n  {\"lecture\": 61, \"title\": \"Build (ng build)\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/tools/cli/build.md\", \"link\": \"https://angular.dev/tools/cli/build\"},\n  {\"lecture\": 61, \"title\": \"Environments\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/tools/cli/environments.md\", \"link\": \"https://angular.dev/tools/cli/environments\"},\n  {\"lecture\": 62, \"title\": \"Testing\", \"source\": \"angular.dev\", \"url\": \"https://raw.githubusercontent.com/angular/angular/main/adev/src/content/guide/testing/overview.md\", \"link\": \"https://angular.dev/guide/testing\"},\n  {\"lecture\": \"n8n-1\", \"title\": \"Build your first workflow\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/get-started/build-your-first-workflow.md\", \"link\": \"https://docs.n8n.io/get-started/build-your-first-workflow/\"},\n  {\"lecture\": \"n8n-1\", \"title\": \"Create and run workflows\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/build/understand-workflows/create-and-run-workflows.md\", \"link\": \"https://docs.n8n.io/build/understand-workflows/create-and-run-workflows/\"},\n  {\"lecture\": \"n8n-2\", \"title\": \"Webhook node\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/core-nodes/n8n-nodes-base.webhook/README.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/\"},\n  {\"lecture\": \"n8n-2\", \"title\": \"Respond to Webhook node\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/core-nodes/n8n-nodes-base.respondtowebhook.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.respondtowebhook/\"},\n  {\"lecture\": \"n8n-2\", \"title\": \"HTTP Request node\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/README.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/\"},\n  {\"lecture\": \"n8n-3\", \"title\": \"n8n Form Trigger\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/\"},\n  {\"lecture\": \"n8n-3\", \"title\": \"Google Sheets node\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/app-nodes/n8n-nodes-base.googlesheets/README.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googlesheets/\"},\n  {\"lecture\": \"n8n-4\", \"title\": \"AI Agent node\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.agent/README.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.agent/\"},\n  {\"lecture\": \"n8n-4\", \"title\": \"Chat Trigger\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/core-nodes/n8n-nodes-langchain.chattrigger/README.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.chattrigger/\"},\n  {\"lecture\": \"n8n-4\", \"title\": \"Simple Memory\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.memorybufferwindow/README.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.memorybufferwindow/\"},\n  {\"lecture\": \"n8n-4\", \"title\": \"Qdrant Vector Store\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.vectorstoreqdrant.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.vectorstoreqdrant/\"},\n  {\"lecture\": \"n8n-4\", \"title\": \"Embeddings Google Gemini\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.embeddingsgooglegemini.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.embeddingsgooglegemini/\"},\n  {\"lecture\": \"n8n-5\", \"title\": \"Telegram Trigger\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/trigger-nodes/n8n-nodes-base.telegramtrigger/README.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.telegramtrigger/\"},\n  {\"lecture\": \"n8n-5\", \"title\": \"Telegram node\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/app-nodes/n8n-nodes-base.telegram/README.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.telegram/\"},\n  {\"lecture\": \"n8n-5\", \"title\": \"OpenAI audio operations (transcribe, speech)\", \"source\": \"docs.n8n.io\", \"url\": \"https://raw.githubusercontent.com/n8n-io/n8n-docs/main/docs/integrations/builtin/app-nodes/n8n-nodes-langchain.openai/audio-operations.md\", \"link\": \"https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-langchain.openai/audio-operations/\"},\n  {\"lecture\": 16, \"title\": \"Sass syntax (SCSS)\", \"source\": \"sass-lang.com\", \"url\": \"https://raw.githubusercontent.com/sass/sass-site/main/source/documentation/syntax/index.md\", \"link\": \"https://sass-lang.com/documentation/syntax/\"},\n  {\"lecture\": 16, \"title\": \"Sass variables\", \"source\": \"sass-lang.com\", \"url\": \"https://raw.githubusercontent.com/sass/sass-site/main/source/documentation/variables.md\", \"link\": \"https://sass-lang.com/documentation/variables/\"},\n  {\"lecture\": 16, \"title\": \"Sass style rules and nesting\", \"source\": \"sass-lang.com\", \"url\": \"https://raw.githubusercontent.com/sass/sass-site/main/source/documentation/style-rules/index.md\", \"link\": \"https://sass-lang.com/documentation/style-rules/\"},\n  {\"lecture\": 16, \"title\": \"Sass parent selector (&)\", \"source\": \"sass-lang.com\", \"url\": \"https://raw.githubusercontent.com/sass/sass-site/main/source/documentation/style-rules/parent-selector.md\", \"link\": \"https://sass-lang.com/documentation/style-rules/parent-selector/\"},\n  {\"lecture\": 16, \"title\": \"Sass @mixin and @include\", \"source\": \"sass-lang.com\", \"url\": \"https://raw.githubusercontent.com/sass/sass-site/main/source/documentation/at-rules/mixin.md\", \"link\": \"https://sass-lang.com/documentation/at-rules/mixin/\"},\n  {\"lecture\": 16, \"title\": \"Sass @extend\", \"source\": \"sass-lang.com\", \"url\": \"https://raw.githubusercontent.com/sass/sass-site/main/source/documentation/at-rules/extend.md\", \"link\": \"https://sass-lang.com/documentation/at-rules/extend/\"},\n  {\"lecture\": 16, \"title\": \"Sass @use (modules)\", \"source\": \"sass-lang.com\", \"url\": \"https://raw.githubusercontent.com/sass/sass-site/main/source/documentation/at-rules/use.md\", \"link\": \"https://sass-lang.com/documentation/at-rules/use/\"}\n];\n\nreturn sources.map((source) => ({ json: source }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b36b687d-522f-4a0e-baf9-5805332c78f1",
+      "name": "Sources"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        416,
+        -64
+      ],
+      "id": "ec23e6b5-d57f-47f1-808d-aac75abe9421",
+      "name": "Download document"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const source = $('Sources').item.json;\n\nconst text = String($json.data ?? '')\n  .replace(/^---[\\s\\S]*?---/, '')\n  .replace(/\\{\\{[\\s\\S]*?\\}\\}/g, '')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/\\[([^\\]]+)\\]\\([^)]+\\)/g, '$1')\n  .replace(/[ \\t]+/g, ' ')\n  .replace(/\\n\\s*\\n\\s*\\n+/g, '\\n\\n')\n  .trim()\n  .slice(0, 5000);\n\nreturn {\n  json: {\n    lecture: source.lecture,\n    title: source.title,\n    source: source.source,\n    link: source.link,\n    text: `Lecture ${source.lecture}: ${source.title} (${source.source})\\n\\n${text}`,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "97f1cef1-c99d-4bee-b869-00b08a9980e5",
+      "name": "Prepare"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lectures = [\n  [1, 'შესავალი, HTML ჩონჩხი', 'გაცნობა, HTML/CSS/JS მიმოხილვა, VS Code და extensions, snippets, emmet, shortcuts, HTML ჩონჩხი: doctype, html, head, meta, title, body'],\n  [2, 'HTML ძირითადი თეგები, სიები', 'p, h1-h6, span, i, b, br, img, a, button, ჩაშენებული (nested) თეგები, სიები: ul, ol, li'],\n  [3, 'ცხრილები, CSS სელექტორები', 'table, thead, tbody, tr, th, td, border, border-radius, border-collapse, CSS-ის შემოტანა: inline, internal, external, CSS სელექტორები და იერარქია'],\n  [4, 'CSS-ით ტექსტების მართვა, height/width, ზომის ერთეულები', 'font-size, font-weight, color, background-color, opacity, font-style, text-align, text-decoration, Google Fonts, inline/inline-block/block, height/width, ზომის ერთეულები: px, rem, em, ch, vh, vw, %'],\n  [5, 'id, class, float, box-model', 'id და class, float, box-model: margin და padding'],\n  [6, 'ფორმები', 'label, input, select, option, textarea, input ტიპები: text, number, checkbox, radio, color, email, file, password, date, range, ატრიბუტები: value, name, disabled, placeholder, checked, required, selected'],\n  [7, 'ფლექსბოქსის შესავალი', 'display: flex, flex-direction, flex-wrap, justify-content, align-items, align-content, order, align-self, row-gap, column-gap, gap, flexboxfroggy.com'],\n  [8, 'ფლექსბოქსების გამოყენება', 'ფლექსბოქსის კომპლექსური მაგალითი, flexboxfroggy, ფლექსის მინი პროექტის დავალება'],\n  [9, 'ფლექსბოქსის მინი პროექტი', 'მინი პროექტის გარჩევა, SEO მიმოხილვა, სემანტიკური ელემენტები: header, nav, main, section, aside, article, footer, არასემანტიკური: div, span'],\n  [10, 'პოზიცირება, z-index', 'static, absolute, relative, fixed, sticky, top, right, bottom, left, z-index'],\n  [11, 'პოზიცირების გამოყენება', 'პოზიცირების კომპლექსური მაგალითი, თემფლეიტის აწყობა, მინი პროექტი (მოდალი)'],\n  [12, 'რესპონსიული დიზაინი, მედია query', 'რესპონსიული დიზაინი, media query, min-width, max-width, min-height, max-height, overflow'],\n  [13, 'რესპონსიული დიზაინის მინი პროექტი', 'რესპონსიული თემფლეიტის აწყობა, საშინაო მინი პროექტი, მედია და აუდიო თეგები'],\n  [14, 'ფსევდო კლასები, ფსევდო ელემენტები', 'hover, visited, active, focus, ::before, ::after'],\n  [15, 'ანიმაცია, transition, transform, opacity', 'animation, name, duration, delay, iteration-count, timing-function, keyframes, transition, transform: rotate, scale, opacity ანიმაცია'],\n  [16, 'SCSS', 'SCSS სინტაქსი, parent selector, @extend, ცვლადები, @mixin და პარამეტრები, @include, @use, მარქაპის პროექტი'],\n  [17, 'გრიდები', 'display: grid, grid-template-columns, grid-template-rows, grid-auto-rows, grid-auto-columns, fr, repeat, minmax, place-items, gap, grid-column-start/end, grid-row-start/end, grid-area'],\n  [18, 'მინი პროექტი გრიდით', 'საიტის განლაგება გრიდით, iframe, Google Map, YouTube embed, icons, Font Awesome (CDN), SVG, icon font და SVG-ის განსხვავება'],\n  [19, 'GitHub, AI პროგრამირებაში', 'რეპოზიტორია, ბრენჩი, Git VS Code-ში, add, commit, push, merge, GitHub Pages, LLM-ების მიმოხილვა, Prompt Engineering-ის შესავალი'],\n  [20, 'Bootstrap', 'Bootstrap-ის შემოტანა, კომპონენტები (NavBar, Carousel), layout: container, row, container-fluid, რესპონსიული მარქაპი'],\n  [21, 'Figma, AI პრომპტინგი', 'Figma-ს დიზაინით საიტის აწყობა, ფერები, ფონტები, box-shadow, svg/png ექსპორტი, Zero-shot, Few-shot, CRAFT პრომპტინგი'],\n  [22, 'პროექტების განხილვა', 'პრომპტინგის ტექნიკები: temperature, tokens, thinking, პროექტების განხილვა და ხარვეზების გასწორება'],\n  [23, 'პროექტების პრეზენტაცია', 'HTML + CSS ბლოკის პროექტების პრეზენტაცია (ბლოკის ბოლო ლექცია)'],\n  [24, 'JavaScript-ის შესავალი', 'let, var, const, ტიპები: string, number, boolean, undefined, NaN, null, array, object, function, მოქმედებები, შედარება ==, ===, console.log, console.warn, console.error, typeof, კომენტარები, prompt, confirm, alert, document.write'],\n  [25, 'პირობითი ოპერატორები და ლოგიკა', 'Number(), ლოგიკური ოპერატორები, nested ლოგიკა, if/else, switch, ternary operator'],\n  [26, 'მათემატიკური ობიექტები და სტრინგები', 'Math.pow, Math.sqrt, Math.abs, Math.random, Math.round, Math.floor, Math.ceil, parseInt, parseFloat, isNaN, isFinite, სტრინგის მეთოდები: search, slice, substring, replace, length, toUpperCase, toLowerCase, concat, trim, includes'],\n  [27, 'ლუპები', 'while და for ლუპი, პრაქტიკა'],\n  [28, 'მასივები და მათი მეთოდები', 'length, pop, shift, unshift, push, includes, concat, join, slice, splice, მასივი ლუპთან ერთად'],\n  [29, 'ლუპებზე პრაქტიკა', 'do while, for of, nested ლუპები, ორგანზომილებიანი მასივი (მატრიცა)'],\n  [30, 'ფუნქციები და return', 'სამომხმარებლო ფუნქციები, void და return'],\n  [31, 'ფუნქციების კომპლექსური მაგალითები', 'ფუნქციის დავალებები, bubble sort, array.sort'],\n  [32, 'callback, arrow ფუნქციები, მასივის მეთოდები', 'ანონიმური ფუნქციები (callbacks), arrow ფუნქციები, filter, every, some, forEach, map'],\n  [33, 'ობიექტები და for in ლუპი', 'ობიექტები, for in ლუპი'],\n  [34, 'ობიექტების დავალებები, Date, setTimeout, setInterval', 'getFullYear, getMonth, getDate, getHours, getMinutes, getSeconds, set მეთოდები, toLocaleDateString, toLocaleString, toLocaleTimeString, setTimeout, setInterval, toString'],\n  [35, 'DOM-ის შესავალი და მანიპულაცია', 'querySelector, querySelectorAll, getElementsByTagName, getElementById, getElementsByClassName, addEventListener, textContent, innerText, innerHTML, increment/decrement'],\n  [36, 'classList და ნავბარი', 'DOM დავალებების გარჩევა, classList: add, remove, toggle, contains, ნავბარი'],\n  [37, 'Color Game და SweetAlert2', 'Color game (easy, hard), SweetAlert2 ბიბლიოთეკა'],\n  [38, 'Input ველი, ფაილის ატვირთვა, Regex', 'keypress, keyup, image upload, base64, FileReader, Regex'],\n  [39, 'JSON, Fetch და API', 'JSON, fetch, GET, POST, PUT, DELETE, Step-ის ენდპოინტები, JavaScript-ის პროექტის გაცემა'],\n  [40, 'API ქოლები, Promise, async/await', 'სხვადასხვა ენდპოინტები, პრომისები, async/await, LLM ინტეგრაცია Front-ში (AI API KEY)'],\n  [41, 'სტორეჯები', 'localStorage, sessionStorage, cookie'],\n  [42, 'კლასები და OOP', 'class, constructor, new, OOP, ინკაპსულაცია: public, private, protected, მემკვიდრეობა: extends'],\n  [43, 'OOP დავალებები', 'OOP საშინაო და საკლასო დავალებების განხილვა'],\n  [44, 'JavaScript პროექტების დემონსტრირება', 'JavaScript ბლოკის პროექტების დემონსტრირება და ხარვეზების გასწორება (ბლოკის ბოლო ლექცია)'],\n  [45, 'Node.js, NPM და Angular-ის შესავალი', 'Node.js ინსტალაცია, NPM, SASS ინსტალაცია, Angular-ის შესავალი, გარემოს ინსტალაცია, Single page, ტერმინალი, პროექტის შექმნა'],\n  [46, 'Bootstrap, TypeScript', 'Bootstrap-ის დამატება, TypeScript, enum, import/export, კლასები, CLI'],\n  [47, 'ბაინდინგის მეთოდები', 'one way, two way, event, property binding, ngModel'],\n  [48, 'დირექტივების შესავალი', 'ngIf, ngFor ძველი და ახალი სინტაქსი, @let, @switch'],\n  [49, 'კომპონენტები, Input, Output', 'Input, Output დეკორატორი, EventEmitter'],\n  [50, 'Input, Output-ის გაგრძელება', 'Input და Output გაგრძელება'],\n  [51, 'დირექტივები სრულად', 'ngIf else, ngStyle, ngClass, ng-template'],\n  [52, 'როუტინგი', 'router-outlet, routerLinkActive, params, queryParams, ფრაგმენტები, მინი პროექტი'],\n  [53, 'როუტინგის გაგრძელება', 'child route, guards'],\n  [54, 'სერვისები და RxJS', 'სერვისები, rxjs შესავალი, ობსერვებლები, subscribe'],\n  [55, 'HttpClient და API', 'http client, API-სთან მუშაობა, საკურსო პროექტი Step-ის ენდპოინტებით'],\n  [56, 'სიგნალები 1', 'signal(), computed(), სიგნალის წაკითხვა და განახლება, Observable და Signal-ის განსხვავება'],\n  [57, 'სიგნალები 2', 'effect(), სიგნალები კომპონენტებში, input სიგნალები და output-ები'],\n  [58, 'ფორმები', 'template driven form, local reference, viewChild, todo აპლიკაცია'],\n  [59, 'Reactive form', 'reactive form, formControl, form builder, form group'],\n  [60, 'Pipe-ები', 'date, lowercase, uppercase, currency, json, number, async, reactive form და pipe დავალება'],\n  [61, 'Angular Material, build, ჰოსტინგი', 'Angular Material, ng build, ჰოსტინგი (Firebase, Netlify, Vercel), environment'],\n  [62, 'დამატებითი თემები', 'interface, custom დირექტივები, HostBinding, HostListener, ტესტ ფაილები'],\n  [63, 'დამატებითი თემები 2', 'Karma, Jest, Jasmine, describe, it, expect, toEqual, state management, rxjs: tap, takeUntil, Subject, BehaviorSubject, custom pipe'],\n  [64, 'GitHub Copilot', 'GitHub Copilot VS Code-ში, აგენტის რეჟიმი, საუკეთესო პრაქტიკა'],\n  [65, 'პროექტების განხილვა', 'Angular პროექტების განხილვა და ხარვეზების გასწორება'],\n  [66, 'პროექტების პრეზენტაცია', 'Angular ბლოკის პროექტების პრეზენტაცია (კურსის ბოლო ლექცია)'],\n];\n\nconst n8nLectures = [\n  [1, 'n8n შესავალი', 'ინსტალაცია, ინტერფეისი და მარტივი Workflows'],\n  [2, 'Webhook, HTTP Request', 'n8n-ის ინტეგრაცია გარე აპლიკაციასთან: Webhook და HTTP Request'],\n  [3, 'n8n-ის ფორმები და Google Sheets', 'n8n-ის ფორმები (Form Trigger) და Google Sheets-თან ინტეგრაცია'],\n  [4, 'n8n Chatbot', 'n8n Chatbot-ის საკუთარ პროექტში ინტეგრირება ვექტორული ბაზის გამოყენებით (RAG)'],\n  [5, 'AI voice assistant', 'AI ხმოვანი ასისტენტის შექმნა Telegram-ისა და ElevenLabs-ის გამოყენებით'],\n  [6, 'პროექტის პრეზენტაცია', 'n8n კურსის პროექტის პრეზენტაცია (კურსის ბოლო ლექცია)'],\n];\n\nconst block = (lecture) => (lecture <= 23 ? 'HTML + CSS' : lecture <= 44 ? 'JavaScript' : 'Angular');\n\nconst frontEnd = lectures.map(([lecture, title, topics]) => ({\n  json: {\n    lecture,\n    title,\n    source: 'Syllabus',\n    link: '',\n    text: `Front-End კურსის სილაბუსი, ${block(lecture)} ბლოკი. ლექცია ${lecture}: ${title}. თემები: ${topics}.`,\n  },\n}));\n\nconst n8n = n8nLectures.map(([lecture, title, topics]) => ({\n  json: {\n    lecture: `n8n-${lecture}`,\n    title,\n    source: 'Syllabus',\n    link: '',\n    text: `n8n კურსის სილაბუსი. n8n ლექცია ${lecture}: ${title}. თემები: ${topics}.`,\n  },\n}));\n\nreturn [...frontEnd, ...n8n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        160
+      ],
+      "id": "037d8daa-a159-4c4f-b1d1-a0dd3ce760b5",
+      "name": "Syllabus"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        896,
+        0
+      ],
+      "id": "df2ea42d-29de-4a04-8b13-9a9f26c931c9",
+      "name": "Merge sources"
+    },
+    {
+      "parameters": {
+        "jsCode": "const start = 0;\nconst size = 10;\n\nreturn $input.all().slice(start, start + size);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        0
+      ],
+      "id": "01981e2b-a108-4dbf-9f20-c8eb48261228",
+      "name": "Batch"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "studybuddy",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        1344,
+        16
+      ],
+      "id": "b4fbc750-3e12-473d-a7b9-9908077610f8",
+      "name": "Qdrant - StudyBuddy",
+      "credentials": {
+        "qdrantApi": {
+          "id": "28cBTSRhJ2POYLe7",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        192
+      ],
+      "id": "ecf5e379-d3e4-4343-8bd6-93d4489ee7a3",
+      "name": "Gemini - StudyBuddy",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hzCAj4bRZGPbk8yd",
+          "name": "Gemini - StudyBuddy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "=\n{{ $json.text }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "lecture",
+                "value": "={{ $json.lecture }}"
+              },
+              {
+                "name": "title",
+                "value": "={{ $json.title }}"
+              },
+              {
+                "name": "source",
+                "value": "={{ $json.source }}"
+              },
+              {
+                "name": "link",
+                "value": "={{ $json.link }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        224
+      ],
+      "id": "7baf7d4d-b481-4393-ab8a-6d0bbc80a00e",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 2000,
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        432
+      ],
+      "id": "a3157820-5283-46ca-a41e-f5ca805846c5",
+      "name": "Recursive Character Text Splitter"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Sources",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Syllabus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sources": {
+      "main": [
+        [
+          {
+            "node": "Download document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download document": {
+      "main": [
+        [
+          {
+            "node": "Prepare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare": {
+      "main": [
+        [
+          {
+            "node": "Merge sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Syllabus": {
+      "main": [
+        [
+          {
+            "node": "Merge sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge sources": {
+      "main": [
+        [
+          {
+            "node": "Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - StudyBuddy": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant - StudyBuddy",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Qdrant - StudyBuddy",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch": {
+      "main": [
+        [
+          {
+            "node": "Qdrant - StudyBuddy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "BTfVCbW94h7QKODW"
+}

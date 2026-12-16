@@ -1,0 +1,328 @@
+[
+  {
+    "name": "Setup - create Data Tables",
+    "id": "SetupTablesLocal1",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "setup-tables",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          0,
+          0
+        ],
+        "id": "d2d41158-dbf0-4f46-b047-c4d6b55f7bb5",
+        "name": "Start",
+        "webhookId": "5b0d3c6a-1111-4222-8333-444455556666"
+      },
+      {
+        "parameters": {
+          "resource": "table",
+          "operation": "create",
+          "tableName": "tasks_active",
+          "columns": {
+            "column": [
+              {
+                "name": "chat_id",
+                "type": "string"
+              },
+              {
+                "name": "topic",
+                "type": "string"
+              },
+              {
+                "name": "level",
+                "type": "number"
+              },
+              {
+                "name": "task_text",
+                "type": "string"
+              },
+              {
+                "name": "attempts",
+                "type": "number"
+              }
+            ]
+          },
+          "options": {
+            "createIfNotExists": true
+          }
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          224,
+          0
+        ],
+        "id": "e7b8fe3d-7447-4069-a567-8ed18694a9a2",
+        "name": "Create tasks_active"
+      },
+      {
+        "parameters": {
+          "resource": "table",
+          "operation": "create",
+          "tableName": "task_history",
+          "columns": {
+            "column": [
+              {
+                "name": "chat_id",
+                "type": "string"
+              },
+              {
+                "name": "topic",
+                "type": "string"
+              },
+              {
+                "name": "level",
+                "type": "number"
+              },
+              {
+                "name": "attempts",
+                "type": "number"
+              },
+              {
+                "name": "solved",
+                "type": "boolean"
+              }
+            ]
+          },
+          "options": {
+            "createIfNotExists": true
+          }
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          448,
+          0
+        ],
+        "id": "f1ab2dc1-6489-4848-b250-253711b6bc8a",
+        "name": "Create task_history"
+      },
+      {
+        "parameters": {
+          "resource": "table",
+          "operation": "create",
+          "tableName": "quiz_attempts",
+          "columns": {
+            "column": [
+              {
+                "name": "chat_id",
+                "type": "string"
+              },
+              {
+                "name": "quiz_id",
+                "type": "string"
+              },
+              {
+                "name": "topic",
+                "type": "string"
+              },
+              {
+                "name": "attempt",
+                "type": "number"
+              },
+              {
+                "name": "score",
+                "type": "number"
+              },
+              {
+                "name": "total",
+                "type": "number"
+              }
+            ]
+          },
+          "options": {
+            "createIfNotExists": true
+          }
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          672,
+          0
+        ],
+        "id": "5f081142-f01a-4573-b271-ee311f93fe02",
+        "name": "Create quiz_attempts"
+      },
+      {
+        "parameters": {
+          "resource": "table",
+          "operation": "create",
+          "tableName": "quiz_history",
+          "columns": {
+            "column": [
+              {
+                "name": "chat_id",
+                "type": "string"
+              },
+              {
+                "name": "topic",
+                "type": "string"
+              },
+              {
+                "name": "question",
+                "type": "string"
+              },
+              {
+                "name": "correct",
+                "type": "boolean"
+              }
+            ]
+          },
+          "options": {
+            "createIfNotExists": true
+          }
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          896,
+          0
+        ],
+        "id": "b355c9a8-18eb-4c10-b1bc-e443faafd94b",
+        "name": "Create quiz_history"
+      },
+      {
+        "parameters": {
+          "resource": "table",
+          "operation": "create",
+          "tableName": "quiz_sessions",
+          "columns": {
+            "column": [
+              {
+                "name": "chat_id",
+                "type": "string"
+              },
+              {
+                "name": "topic",
+                "type": "string"
+              },
+              {
+                "name": "questions",
+                "type": "string"
+              },
+              {
+                "name": "current",
+                "type": "number"
+              },
+              {
+                "name": "score",
+                "type": "number"
+              },
+              {
+                "name": "quiz_id",
+                "type": "string"
+              },
+              {
+                "name": "attempt",
+                "type": "number"
+              }
+            ]
+          },
+          "options": {
+            "createIfNotExists": true
+          }
+        },
+        "type": "n8n-nodes-base.dataTable",
+        "typeVersion": 1.1,
+        "position": [
+          1120,
+          0
+        ],
+        "id": "2858c564-290d-4af4-944a-64fb60a7b81f",
+        "name": "Create quiz_sessions"
+      },
+      {
+        "parameters": {
+          "jsCode": "const names = ['Create tasks_active','Create task_history','Create quiz_attempts','Create quiz_history','Create quiz_sessions'];\nreturn [{ json: Object.fromEntries(names.map((n) => [$(n).first().json.name, $(n).first().json.id])) }];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1344,
+          0
+        ],
+        "id": "c0de0000-0000-4000-8000-000000000001",
+        "name": "Collect ids"
+      }
+    ],
+    "connections": {
+      "Start": {
+        "main": [
+          [
+            {
+              "node": "Create tasks_active",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create tasks_active": {
+        "main": [
+          [
+            {
+              "node": "Create task_history",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create task_history": {
+        "main": [
+          [
+            {
+              "node": "Create quiz_attempts",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create quiz_attempts": {
+        "main": [
+          [
+            {
+              "node": "Create quiz_history",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create quiz_history": {
+        "main": [
+          [
+            {
+              "node": "Create quiz_sessions",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create quiz_sessions": {
+        "main": [
+          [
+            {
+              "node": "Collect ids",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "active": false
+  }
+]

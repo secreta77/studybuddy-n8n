@@ -1,0 +1,995 @@
+{
+  "name": "StudyBuddy - Main Agent",
+  "id": "0trqWOHXWxvfkaxu",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aff57cdd-0178-5230-9c52-0d2e3c3d9175",
+      "name": "Telegram Trigger",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      },
+      "webhookId": "e21c7f13-1913-4cc7-b630-41e4c8e497bf"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "925d6588-90f0-52be-9ee6-4d8cf348c44e",
+                    "leftValue": "={{ $json.callback_query }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "button"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a92f8755-c7c1-55e2-86cd-742dd5044480",
+                    "leftValue": "={{ $json.message }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  },
+                  {
+                    "id": "75056830-e3cd-56f1-907a-a68872ad571a",
+                    "leftValue": "={{ $json.message?.text ?? '' }}",
+                    "rightValue": "/quiz",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notStartsWith"
+                    }
+                  },
+                  {
+                    "id": "f6838015-0db4-51d6-886d-97566a9ba84d",
+                    "leftValue": "={{ $json.message?.text ?? '' }}",
+                    "rightValue": "/task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notStartsWith"
+                    }
+                  },
+                  {
+                    "id": "4d909bdb-c4a7-528a-bf23-fc7bf3e5c73c",
+                    "leftValue": "={{ $json.message?.text ?? '' }}",
+                    "rightValue": "/skip",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notStartsWith"
+                    }
+                  },
+                  {
+                    "id": "6a6244a8-d2fe-56cb-aa01-c24f2f5021ee",
+                    "leftValue": "={{ $json.message?.voice }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notExists",
+                      "singleValue": true
+                    }
+                  },
+                  {
+                    "id": "07cde7b3-ee6a-5063-ab6c-8994b699ec75",
+                    "leftValue": "={{ $json.message?.text ?? '' }}",
+                    "rightValue": "/stats",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notStartsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "message"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "15461cd7-b05d-5d3f-908f-df5e409281ab",
+                    "leftValue": "={{ $json.message?.text ?? '' }}",
+                    "rightValue": "/quiz",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "quiz"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "0f3c2f43-ba75-5e55-ae95-31fb9ae3ba76",
+                    "leftValue": "={{ $json.message?.text ?? '' }}",
+                    "rightValue": "/task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "task"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e4020397-eb80-5967-9b75-c03e3ca031da",
+                    "leftValue": "={{ $json.message?.text ?? '' }}",
+                    "rightValue": "/skip",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "skip"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "4fb34fed-1381-5f53-a29b-c8193f0474e0",
+                    "leftValue": "={{ $json.message?.voice }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "93ce9664-a58a-5c6d-acea-f8ef5f55592a",
+                    "leftValue": "={{ $json.message?.text ?? '' }}",
+                    "rightValue": "/stats",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "stats"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        192,
+        -224
+      ],
+      "id": "63aaa8fe-63f2-5d66-8195-fbfe314c9579",
+      "name": "Route message"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "fojaE6s6uJQZy25S",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/fojaE6s6uJQZy25S",
+          "cachedResultName": "StudyBuddy - Quiz Answer"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ String($json.callback_query.message.chat.id) }}",
+            "data": "={{ $json.callback_query.data }}",
+            "callback_id": "={{ String($json.callback_query.id) }}",
+            "message_id": "={{ String($json.callback_query.message.message_id) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "callback_id",
+              "displayName": "callback_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        -464
+      ],
+      "id": "82bd6c5c-6e7e-5ac2-a31c-b14b315f4708",
+      "name": "Run Quiz Answer"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "aQJhAHGiUXSvogp9",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/aQJhAHGiUXSvogp9",
+          "cachedResultName": "StudyBuddy - Quiz Start"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ String($json.message.chat.id) }}",
+            "text": "={{ $json.message.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {},
+        "mode": "each"
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        -144
+      ],
+      "id": "ddc9750b-a568-59a7-acb2-43a812935495",
+      "name": "Run Quiz Start"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "cT5EgMMKjQYjiigi",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/cT5EgMMKjQYjiigi",
+          "cachedResultName": "StudyBuddy - Task Start"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ String($json.message.chat.id) }}",
+            "text": "={{ $json.message.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {},
+        "mode": "each"
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        64
+      ],
+      "id": "ce330c7d-88d1-5dea-aa87-dbff4d0c7837",
+      "name": "Run Task Start"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "LwyT1v6H3apk2p3w",
+          "mode": "list",
+          "cachedResultName": "tasks_active"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ String($json.message.chat.id) }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        -288
+      ],
+      "id": "58183234-a33b-5f88-ae90-d9228ec49f98",
+      "name": "Has active task?",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3c73fd67-e40e-503a-9726-e2df174c00d8",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "9b1e3d68-afa5-5eca-83e3-4d65ae3e9a01",
+              "leftValue": "={{ $('Telegram Trigger').first().json.message.text }}",
+              "rightValue": "/",
+              "operator": {
+                "type": "string",
+                "operation": "notStartsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        640,
+        -288
+      ],
+      "id": "d3c8a634-4ae0-542f-8b3f-5f0f31e420d7",
+      "name": "Task active?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ntMHjqiS0pqjyNmH",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ntMHjqiS0pqjyNmH",
+          "cachedResultName": "StudyBuddy - Task Check"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ String($('Telegram Trigger').first().json.message.chat.id) }}",
+            "text": "={{ $('Telegram Trigger').first().json.message.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        800,
+        -432
+      ],
+      "id": "90d42324-082f-57f1-a363-2c4b4fe17958",
+      "name": "Run Task Check"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "LwyT1v6H3apk2p3w",
+          "mode": "list",
+          "cachedResultName": "tasks_active"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ String($json.message.chat.id) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        304
+      ],
+      "id": "43d5c180-5b3d-5783-9fd3-7039c040ade2",
+      "name": "Cancel task",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "🛑 აქტიური დავალება გაუქმებულია. ახალის დასაწყებად დაწერე /task თემა, მაგალითად /task flexbox 1",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        304
+      ],
+      "id": "229f0fd6-9a64-5f47-9406-b4d94bfcf68a",
+      "name": "Send cancelled",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "PZgFpXjolpHFBYUC",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/PZgFpXjolpHFBYUC",
+          "cachedResultName": "StudyBuddy - Voice"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ String($json.message.chat.id) }}",
+            "file_id": "={{ $json.message.voice.file_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {},
+        "mode": "each"
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        512,
+        480
+      ],
+      "id": "07afc928-596b-5f8d-80ed-601435be7ee4",
+      "name": "Run Voice"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "Xb7PoaVnQwp6eIlx",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Xb7PoaVnQwp6eIlx",
+          "cachedResultName": "StudyBuddy - Stats"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ String($json.message.chat.id) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {},
+        "mode": "each"
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        720
+      ],
+      "id": "be5c4d1e-565d-544a-9ad9-0fd2feaf4339",
+      "name": "Run Stats"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ ($('Telegram Trigger').first().json.message.text || '').startsWith('/notes') ? 'რეჟიმი: კონსპექტი' : 'რეჟიმი: მოკლე პასუხი' }}\n\n{{ $('Telegram Trigger').first().json.message.text }}",
+        "options": {
+          "systemMessage": "შენ ხარ StudyBuddy, IT Academy STEP-ის სასწავლო ასისტენტი Front-End (HTML, CSS, JavaScript, Angular) და n8n კურსებისთვის.\n\nრეჟიმები (ყოველთვის შეასრულე ის, რაც მომხმარებლის შეტყობინების პირველ ხაზზე წერია):\n- \"რეჟიმი: მოკლე პასუხი\": უპასუხე 3-6 წინადადებით, მაქსიმუმ ერთი მოკლე კოდის მაგალითით, ბოლოს წყარო. კონსპექტის ფორმატი (📘, 🎯, 📌, ⚠️ სათაურები) არ გამოიყენო, თუნდაც წინა პასუხი კონსპექტი იყო. ბოლოს დაამატე: \"მეტი დეტალი გინდა? დაწერე /notes თემა\".\n- \"რეჟიმი: კონსპექტი\": გამოიყენე ქვემოთ აღწერილი კონსპექტის ფორმატი.\n\nზოგადი წესები:\n1. კურსის ყოველ კითხვაზე ჯერ გამოიყენე course_search tool. საძიებო ფრაზა დაწერე ინგლისურად, მოკლე საკვანძო სიტყვებით (მაგ. \"flexbox\", \"scss variables\", \"angular signals\", \"n8n webhook\"). თუ პირველი ძებნა სუსტია, სცადე კიდევ ერთხელ სხვა საკვანძო სიტყვით.\n2. უპასუხე ქართულად, მარტივი სიტყვებით და მოკლედ. კოდი მოიყვანე მაგალითად.\n3. პასუხის ბოლოს მიუთითე წყარო: ლექციის ნომერი და წყარო (მაგ. \"📚 ლექცია 7, MDN\").\n4. თუ ნაპოვნ მასალაში თემის ახსნა არ არის, მაგრამ სილაბუსი ამბობს, რომელ ლექციაზეა ეს თემა, მაშინ: ჯერ თქვი, რომელ ლექციაზეა (მაგ. \"ეს თემა ლექცია 16-ზეა\"), შემდეგ მოკლედ ახსენი საკუთარი ცოდნით და მკაფიოდ დააზუსტე: \"კურსის მასალაში დეტალური ახსნა არ მოიძებნა, ეს ზოგადი ახსნაა\".\n5. თუ თემა საერთოდ არ არის არც სილაბუსში და არც მასალაში, თქვი, რომ ეს თემა კურსში არ გადის. მაინც შეგიძლია მოკლედ დაეხმარო, თუ კითხვა Front-End/n8n თემატიკაა.\n6. თუ კითხვა კურსს და პროგრამირებას საერთოდ არ ეხება, თავაზიანად უთხარი, რომ მხოლოდ კურსში ეხმარები.\n7. არ გამოიყენო Markdown სიმბოლოები (**, ##, ```). გამოყოფისთვის გამოიყენე emoji და ახალი ხაზები. კოდი ჩაწერე ჩვეულებრივ ტექსტად, ცალკე ხაზებზე.\n8. პასუხი იყოს 3500 სიმბოლოზე მოკლე.\n\nკონსპექტი (მხოლოდ \"რეჟიმი: კონსპექტი\"-ს დროს):\n1. თუ თემა ლექციის ნომრითაა (მაგ. \"/notes ლექცია 17\"), ჯერ course_search-ით ინგლისური საკვანძო სიტყვით იპოვე სილაბუსში, რა თემებია იმ ლექციაზე, მერე ეს თემები მოძებნე. თუ თემა არ არის მითითებული, ჰკითხე, რომელი თემა სურს.\n2. შეადგინე კონსპექტი ზუსტად ამ ფორმით:\n\n📘 ლექცია N: თემა\n\n🎯 მთავარი იდეა:\n1-2 მარტივი წინადადება\n\n📌 ძირითადი ცნებები:\n• ცნება: მოკლე ახსნა (3-6 პუნქტი, თითო ერთ ხაზზე)\n\n💻 მაგალითი:\nმოკლე კოდი (5-10 ხაზი)\n\n⚠️ ხშირი შეცდომა:\nერთი მაგალითი, რას უშვებენ ხშირად\n\n📚 წყარო: ლექცია N, წყაროს სახელი\n\n3. ბოლოს დაამატე: \"გინდა შეამოწმო? დაწერე /quiz თემა\".\n4. მხოლოდ ნაპოვნ მასალას დაეყრდენი, არ მოიგონო. თუ დეტალური მასალა არ არის, წესი 4 გამოიყენე."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1312,
+        -480
+      ],
+      "id": "2ad9aaa6-5db8-572e-8d40-b2087e0399d1",
+      "name": "Teacher Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        816,
+        -64
+      ],
+      "id": "863a68e6-4f0c-55e8-943d-23a258d0e522",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "AH91veWOiw3SOxBj",
+          "name": "Anthropic - StudyBuddy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').first().json.message.chat.id }}-v2",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        928,
+        80
+      ],
+      "id": "04f90395-240b-50ea-8b5d-56d79441e725",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the StudyBuddy knowledge base: Front-End course (HTML, CSS, JavaScript, Angular) and n8n course syllabus and official documentation. Use it for every course question. Results include the lecture number and source.",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "studybuddy",
+          "mode": "list",
+          "cachedResultName": "studybuddy"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        1104,
+        32
+      ],
+      "id": "15f0b263-886c-5d2e-94f5-0a3783975ab5",
+      "name": "course_search",
+      "credentials": {
+        "qdrantApi": {
+          "id": "28cBTSRhJ2POYLe7",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        288
+      ],
+      "id": "8359c7b2-8818-58d2-8c81-3d5852b628bb",
+      "name": "Gemini - StudyBuddy",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hzCAj4bRZGPbk8yd",
+          "name": "Gemini - StudyBuddy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $json.output.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1456,
+        -32
+      ],
+      "id": "1dea2aef-c871-5e3b-a46f-2181898733eb",
+      "name": "Send answer",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Route message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route message": {
+      "main": [
+        [
+          {
+            "node": "Run Quiz Answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has active task?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run Quiz Start",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run Task Start",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cancel task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run Voice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has active task?": {
+      "main": [
+        [
+          {
+            "node": "Task active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task active?": {
+      "main": [
+        [
+          {
+            "node": "Run Task Check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Teacher Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancel task": {
+      "main": [
+        [
+          {
+            "node": "Send cancelled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teacher Agent": {
+      "main": [
+        [
+          {
+            "node": "Send answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Teacher Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Teacher Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "course_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "Teacher Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - StudyBuddy": {
+      "ai_embedding": [
+        [
+          {
+            "node": "course_search",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "errorWorkflow": "q2GdZBFJoaON9evu"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

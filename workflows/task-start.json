@@ -1,0 +1,428 @@
+{
+  "name": "StudyBuddy - Task Start",
+  "id": "cT5EgMMKjQYjiigi",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "chat_id"
+            },
+            {
+              "name": "text"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -144,
+        -64
+      ],
+      "id": "6185f6b7-a550-58c6-a66f-f8510c0f9686",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst raw = String(input.text ?? '').replace(/^\\/task(@\\w+)?/i, '').trim();\n\n// დონე: ციფრი (1, 2, 3) ან სიტყვა (მარტივი, საშუალო, რთული)\nconst levelWords = {\n  1: ['1', 'მარტივი', 'მარტივად', 'ადვილი', 'easy'],\n  2: ['2', 'საშუალო', 'medium'],\n  3: ['3', 'რთული', 'რთულად', 'ძნელი', 'hard'],\n};\n// სიტყვები, რომლებიც თემის ნაწილი არ არის\nconst fillers = ['მინდა', 'დონე', 'დონით', 'დონის', 'level'];\n\nlet level = 1;\nconst words = [];\nfor (const word of raw.split(/\\s+/).filter(Boolean)) {\n  const w = word.toLowerCase().replace(/[.,!?]/g, '');\n  const found = Object.keys(levelWords).find((n) => levelWords[n].includes(w));\n  if (found) { level = Number(found); continue; }\n  if (fillers.includes(w)) continue;\n  words.push(word);\n}\nconst topic = words.join(' ').trim();\n\nconst levelNames = { 1: 'მარტივი', 2: 'საშუალო', 3: 'რთული' };\n\nreturn [{\n  json: {\n    chat_id: String(input.chat_id),\n    topic,\n    level,\n    levelName: levelNames[level],\n    hasTopic: topic.length > 0,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        -32
+      ],
+      "id": "1a485a7c-6380-5970-a15c-eba197b301d9",
+      "name": "Plan task"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a238857b-f9ee-5894-bd92-2bee002fc75b",
+              "leftValue": "={{ $json.hasTopic }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        240,
+        0
+      ],
+      "id": "fcdbe30f-3f00-50c2-8678-c925aa49e257",
+      "name": "Has topic?"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=თემა: {{ $json.topic }}\nდონე: {{ $json.level }} ({{ $json.levelName }})",
+        "options": {
+          "systemMessage": "შენ ხარ Front-End კურსის მწვრთნელი. კურსი მოიცავს HTML, CSS, Sass, JavaScript და Angular-ს.\n\nშექმენი ერთი მოკლე პრაქტიკული კოდის დავალება მოცემულ თემაზე და დონეზე.\n\nდონეები:\n1 (მარტივი): ერთი კონცეფცია, ამოხსნა 1-3 ხაზია.\n2 (საშუალო): პატარა სრული ფრაგმენტი, ამოხსნა 5-10 ხაზია.\n3 (რთული): რამდენიმე კონცეფციის გაერთიანება, ამოხსნა 10-20 ხაზია.\n\nწესები:\n- დავალების ტექსტი დაწერე ქართულად, კოდი და ტერმინები ინგლისურად.\n- დავალება უნდა იყოს ერთმნიშვნელოვანი და შესამოწმებელი.\n- Markdown სიმბოლოები (```, **, #) არ გამოიყენო.\n- პასუხი დააბრუნე მხოლოდ სუფთა JSON-ის სახით, სხვა ტექსტის გარეშე.\n\nJSON ფორმატი:\n{\n  \"title\": \"მოკლე სათაური\",\n  \"description\": \"რა უნდა გააკეთოს სტუდენტმა\",\n  \"starter\": \"საწყისი კოდი ან ცარიელი ტექსტი\",\n  \"solution\": \"სწორი ამოხსნა\",\n  \"criteria\": [\"რას უნდა აკმაყოფილებდეს პასუხი\", \"...\"]\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        432,
+        -176
+      ],
+      "id": "15df10f8-019b-5f78-be9b-6b6dd412ad6a",
+      "name": "Trainer Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 2000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        528,
+        272
+      ],
+      "id": "dead81d1-29f0-523c-90fc-0eb95fcee799",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "AH91veWOiw3SOxBj",
+          "name": "Anthropic - StudyBuddy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "Orp1ruIIredEd9b0",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Orp1ruIIredEd9b0",
+          "cachedResultName": "StudyBuddy - Reviewer"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "kind": "task",
+            "content": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "kind",
+              "displayName": "kind",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        768,
+        -160
+      ],
+      "id": "e86edc00-bcb2-5ede-9947-a0af4ae2e2a5",
+      "name": "Run Reviewer",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const plan = $('Plan task').first().json;\nconst out = String($input.first().json.output ?? $('Trainer Agent').first().json.output ?? '');\n\n\nconst start = out.indexOf('{');\nconst end = out.lastIndexOf('}');\n\nlet task;\ntry {\n  task = JSON.parse(out.slice(start, end + 1));\n} catch (e) {\n  return [{ json: { ok: false, chat_id: plan.chat_id, messageText: 'ვერ შევქმენი დავალება, სცადე თავიდან.' } }];\n}\n\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst starter = String(task.starter ?? '').trim().slice(0, 1200);\n\nlet messageText =\n  `🧩 <b>დავალება</b> · ${esc(plan.topic)} · დონე ${plan.level} (${plan.levelName})\\n\\n` +\n  `<b>${esc(task.title)}</b>\\n\\n` +\n  `${esc(task.description)}`;\n\nif (starter) {\n  messageText += `\\n\\n<b>საწყისი კოდი:</b>\\n<pre>${esc(starter)}</pre>`;\n}\nmessageText += '\\n\\n✍️ გამომიგზავნე შენი კოდი ერთ შეტყობინებაში.';\n\nreturn [{\n  json: {\n    ok: true,\n    chat_id: plan.chat_id,\n    topic: plan.topic,\n    level: plan.level,\n    attempts: 0,\n    task_text: JSON.stringify(task),\n    messageText,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        0
+      ],
+      "id": "35c0ceb2-e3a8-5966-be2b-4bc826201476",
+      "name": "Parse task"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "LwyT1v6H3apk2p3w",
+          "mode": "list",
+          "cachedResultName": "tasks_active"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $json.chat_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ $json.chat_id }}",
+            "topic": "={{ $json.topic }}",
+            "level": "={{ $json.level }}",
+            "task_text": "={{ $json.task_text }}",
+            "attempts": "={{ $json.attempts }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "level",
+              "displayName": "level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "task_text",
+              "displayName": "task_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "attempts",
+              "displayName": "attempts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1072,
+        -128
+      ],
+      "id": "b6a1f9a0-033f-55e6-b4a0-8f22b66e037b",
+      "name": "Save active task"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Parse task').first().json.chat_id }}",
+        "text": "={{ $('Parse task').first().json.messageText }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "3975c1d6-ff5f-5a9b-b0a0-7ed84927a39f",
+      "name": "Send task",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "დაწერე ბრძანება თემით, მაგალითად: /task flexbox. დონის ასარჩევად დაამატე მარტივი, საშუალო ან რთული (ან 1, 2, 3), მაგალითად: /task flexbox რთული",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        96
+      ],
+      "id": "1e181ba4-8360-5864-9fce-c5b66a35d660",
+      "name": "Send usage hint",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Plan task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan task": {
+      "main": [
+        [
+          {
+            "node": "Has topic?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has topic?": {
+      "main": [
+        [
+          {
+            "node": "Trainer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send usage hint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trainer Agent": {
+      "main": [
+        [
+          {
+            "node": "Run Reviewer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Reviewer": {
+      "main": [
+        [
+          {
+            "node": "Parse task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse task": {
+      "main": [
+        [
+          {
+            "node": "Save active task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save active task": {
+      "main": [
+        [
+          {
+            "node": "Send task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Trainer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

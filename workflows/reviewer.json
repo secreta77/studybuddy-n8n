@@ -1,0 +1,157 @@
+{
+  "name": "StudyBuddy - Reviewer",
+  "id": "Orp1ruIIredEd9b0",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "kind"
+            },
+            {
+              "name": "content"
+            },
+            {
+              "name": "context"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0eceaf57-1eef-59fa-ac84-ee691d911b18",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $input.first().json;\nconst kind = String(t.kind || 'answer');\n\nconst base = `You are a strict but conservative reviewer for a Georgian-language study assistant (IT Academy STEP Front-End course: HTML, CSS, JavaScript, Angular). Change ONLY real factual or logical errors. Never rewrite style, never change the format, keep Georgian text in Georgian and technical terms in English. If nothing is wrong, return the content unchanged and set changed to false.\n\nReturn ONLY valid JSON, with no markdown and no text before or after it:\n{\"changed\": true or false, \"notes\": \"short Georgian note of what you changed, or empty\", \"result\": <the corrected content>}`;\n\nconst rules = {\n  quiz: `${base}\n\nContent is JSON: {\"questions\":[{\"question\",\"options\":[4 items],\"correct\":0-3 index,\"explanation\"}]}. For EVERY question check: exactly one option is correct; options[correct] is factually correct; no other option is also correct; the question is clear; the explanation matches the correct option. Fix wrong option texts, the correct index or the explanation. Keep exactly the same number of questions and the same keys. \"result\" must be the same JSON object structure.`,\n\n  task: `${base}\n\nContent is JSON: {\"title\",\"description\",\"starter\",\"solution\",\"criteria\":[...]}. Check: the solution satisfies every criterion and the description; the criteria are checkable and consistent with the description; the starter code does not already contain the full solution. Fix errors minimally. Keep the same keys. \"result\" must be the same JSON object structure.`,\n\n  answer: `${base}\n\nContent is a Georgian answer text for a student. Context is the student's question. Check the facts. Remove or correct invented or wrong claims. Keep the format, the emoji structure, the sources line and the length. \"result\" must be a string with the corrected text.`,\n\n  voice: `${base}\n\nContent is a short Georgian answer that will be spoken aloud. Check the facts, keep it under 350 characters, with no emoji, no markdown and no lists. \"result\" must be a string.`,\n\n  stats: `${base}\n\nContent is a Georgian progress summary. Context is the JSON statistics it was written from. Check that every number in the text matches the JSON. Fix only wrong numbers. \"result\" must be a string.`,\n};\n\nconst prompt = `Kind: ${kind}\\n${t.context ? `Context:\\n${t.context}\\n\\n` : ''}Content to review:\\n${t.content}`;\n\nreturn [{ json: { kind, original: String(t.content ?? ''), rules: rules[kind] ?? rules.answer, prompt } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        -16
+      ],
+      "id": "00272d78-79a2-5782-968a-7a444dda5867",
+      "name": "Pick rules"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "options": {
+          "systemMessage": "={{ $json.rules }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "db5aead1-ac07-5518-b936-4eb9d9e61746",
+      "name": "Reviewer Agent",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 4000,
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        352,
+        240
+      ],
+      "id": "314c763d-f8c2-5d1f-b9ce-7f4450daf47f",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "AH91veWOiw3SOxBj",
+          "name": "Anthropic - StudyBuddy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const original = $('Pick rules').first().json.original;\nconst raw = String($input.first().json.output ?? '');\n\nlet parsed = null;\ntry {\n  parsed = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));\n} catch (e) {\n  parsed = null;\n}\n\nif (!parsed || parsed.result === undefined || parsed.result === null) {\n  return [{ json: { output: original, changed: false, notes: 'review skipped' } }];\n}\n\nconst output = typeof parsed.result === 'string' ? parsed.result : JSON.stringify(parsed.result);\n\nreturn [{ json: { output, changed: parsed.changed === true, notes: String(parsed.notes ?? '') } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "41886b3c-dd95-5b4e-afd6-a154de81d5b1",
+      "name": "Parse review"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Pick rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick rules": {
+      "main": [
+        [
+          {
+            "node": "Reviewer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reviewer Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Reviewer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

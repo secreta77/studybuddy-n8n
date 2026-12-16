@@ -1,0 +1,9 @@
+# secrets and local runtime
+deploy/.env
+deploy/.tunnel.log
+deploy/.tunnel.pid
+.DS_Store
+# course material and private notes: not for a public repo
+knowledge/
+reports/
+research_notes/

@@ -1,0 +1,608 @@
+{
+  "name": "StudyBuddy - Quiz Start",
+  "id": "aQJhAHGiUXSvogp9",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "chat_id"
+            },
+            {
+              "name": "text"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -288,
+        16
+      ],
+      "id": "9e74778c-1133-5bb4-b2d4-85d08f87fead",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = String($json.text ?? '');\nconst topic = raw.replace(/^\\/quiz(@\\w+)?/i, '').trim() || 'HTML, CSS, JavaScript, Angular';\n\nconst levels = ['easy', 'medium', 'hard'];\nconst types = [\n  'definition',\n  'read the code and say what it outputs',\n  'find the mistake in the code',\n  'compare two things',\n  'practical situation',\n];\n\nconst pick = (list) => list[Math.floor(Math.random() * list.length)];\n\nconst level = pick(levels);\nconst chosenTypes = [...types].sort(() => Math.random() - 0.5).slice(0, 3);\n\nreturn {\n  json: {\n    chat_id: String($json.chat_id),\n    topic,\n    level,\n    types: chosenTypes.join('; '),\n  },\n};",
+        "mode": "runOnceForEachItem"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        16
+      ],
+      "id": "bf27f139-0fe4-51b6-b549-ed80b57248e0",
+      "name": "Plan quiz"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ttqWjj1yUsJtme6z",
+          "mode": "list",
+          "cachedResultName": "quiz_history"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $json.chat_id }}"
+            },
+            {
+              "keyName": "topic",
+              "keyValue": "={{ $json.topic }}"
+            },
+            {
+              "keyName": "correct",
+              "keyValue": "false"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b4b2412d-a146-58f0-91f9-d30a4b598bba",
+      "name": "Get missed questions",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const plan = $('Plan quiz').first().json;\n\nconst rows = $input.all()\n  .map((item) => item.json)\n  .filter((row) => row.question);\n\nconst unique = [...new Set(rows.map((row) => String(row.question)))].slice(-8);\n\nreturn [{\n  json: {\n    ...plan,\n    weak: unique.join(' | '),\n    weakCount: unique.length,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        16
+      ],
+      "id": "80af8827-8e14-5140-85b1-e7e33a6c5201",
+      "name": "Weak spots"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Topic: {{ $json.topic }}\nLevel: {{ $json.level }}\nQuestion types: {{ $json.types }}\nPreviously missed questions (the student is weak here): {{ $json.weak || 'none' }}\nMake the quiz now.",
+        "options": {
+          "systemMessage": "You create multiple-choice quiz questions for students of the IT Academy STEP Front-End course (HTML, CSS, JavaScript, Angular) and the n8n course.\n\nSteps:\n1. Call course_search 1-2 times with short ENGLISH keywords for a specific subtopic of the requested topic. Pick a different subtopic each time, not always the most obvious one.\n2. Using ONLY the found material, write exactly 5 questions at the requested level. Use the requested question types and mix them.\n3. Write all texts in Georgian. Keep code, property names and technical terms in English.\n\nRules:\n- Each question has exactly 4 options and exactly one correct option.\n- \"question\" max 250 characters. Each option max 80 characters. \"explanation\" max 200 characters, in simple Georgian.\n- Do not put letters (A, B, C, D) inside the options.\n- Spread the correct answer positions. \"correct\" is the index (0-3) of the correct option.\n- Never invent facts that are not supported by the found material.\n- If \"Previously missed questions\" is not \"none\", write at least 3 of the 5 questions on the same concepts as those missed questions, but with different wording and different examples. Never copy a missed question word for word. Write the remaining questions on other subtopics.\n\nOutput ONLY valid JSON, with no markdown and no text before or after it:\n{\"questions\":[{\"question\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correct\":0,\"explanation\":\"...\"}]}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        592,
+        -96
+      ],
+      "id": "66b7d236-d597-5dc9-a77c-4ec72d358d2a",
+      "name": "Quizmaster Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 8000,
+          "temperature": 1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        592,
+        256
+      ],
+      "id": "237575d0-c0ef-54aa-8dcf-be4e92ba5fc9",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "AH91veWOiw3SOxBj",
+          "name": "Anthropic - StudyBuddy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the StudyBuddy knowledge base: Front-End course (HTML, CSS, JavaScript, Angular) and n8n course syllabus and official documentation. Use it for every course question. Results include the lecture number and source.",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "studybuddy",
+          "mode": "list",
+          "cachedResultName": "studybuddy"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        912,
+        240
+      ],
+      "id": "ab8c5afe-c61f-597c-b5da-1d0d665b02f6",
+      "name": "course_search",
+      "credentials": {
+        "qdrantApi": {
+          "id": "28cBTSRhJ2POYLe7",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        432
+      ],
+      "id": "33e49363-b5c2-5ff5-af2d-9e9247236bf4",
+      "name": "Gemini - StudyBuddy",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hzCAj4bRZGPbk8yd",
+          "name": "Gemini - StudyBuddy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "Orp1ruIIredEd9b0",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Orp1ruIIredEd9b0",
+          "cachedResultName": "StudyBuddy - Reviewer"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "kind": "quiz",
+            "content": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "kind",
+              "displayName": "kind",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        992,
+        -160
+      ],
+      "id": "d9e5f71d-a118-5888-b888-5f064935c3c2",
+      "name": "Run Reviewer",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = String($json.output ?? $('Quizmaster Agent').first().json.output ?? '');\nconst start = raw.indexOf('{');\nconst end = raw.lastIndexOf('}');\n\nif (start === -1 || end === -1) {\n  throw new Error('AI did not return JSON');\n}\n\nconst data = JSON.parse(raw.slice(start, end + 1));\n\nconst shuffle = (list) => [...list].sort(() => Math.random() - 0.5);\n\nconst questions = (data.questions ?? [])\n  .filter((q) => q.question && Array.isArray(q.options) && q.options.length === 4)\n  .slice(0, 5)\n  .map((q) => {\n    const correctText = q.options[Number(q.correct)];\n    const options = shuffle(q.options);\n    return {\n      question: String(q.question),\n      options,\n      correct: options.indexOf(correctText),\n      explanation: String(q.explanation ?? ''),\n    };\n  })\n  .filter((q) => q.correct >= 0);\n\nif (questions.length === 0) {\n  throw new Error('No valid questions from AI');\n}\n\nconst plan = $('Plan quiz').first().json;\n\nreturn {\n  json: {\n    chat_id: plan.chat_id,\n    topic: plan.topic,\n    questions: JSON.stringify(questions),\n    total: questions.length,\n    current: 0,\n    score: 0,\n    quiz_id: String(Date.now()),\n    attempt: 1,\n  },\n};",
+        "mode": "runOnceForEachItem"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "ce4b3bc4-5700-58f0-bea7-ba93ec7197d6",
+      "name": "Build session"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "SVXTFu14j93q2NMB",
+          "mode": "list",
+          "cachedResultName": "quiz_sessions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $json.chat_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ $json.chat_id }}",
+            "topic": "={{ $json.topic }}",
+            "questions": "={{ $json.questions }}",
+            "current": "={{ $json.current }}",
+            "score": "={{ $json.score }}",
+            "quiz_id": "={{ $json.quiz_id }}",
+            "attempt": "={{ $json.attempt }}"
+          },
+          "matchingColumns": [
+            "chat_id"
+          ],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "questions",
+              "displayName": "questions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current",
+              "displayName": "current",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "quiz_id",
+              "displayName": "quiz_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        0
+      ],
+      "id": "9090937b-5d9c-54c0-a549-6e0d548c0332",
+      "name": "Save session"
+    },
+    {
+      "parameters": {
+        "jsCode": "const session = $('Build session').first().json;\nconst questions = JSON.parse(session.questions);\nconst q = questions[0];\n\nconst esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst letters = ['A', 'B', 'C', 'D'];\nconst options = q.options.map((option, i) => `${letters[i]}) ${esc(option)}`).join('\\n');\n\nreturn {\n  json: {\n    chat_id: session.chat_id,\n    text: `<b>❓ კითხვა 1/${questions.length}</b>\\n\\n${esc(q.question)}\\n\\n${options}`,\n  },\n};",
+        "mode": "runOnceForEachItem"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        0
+      ],
+      "id": "a9066af1-6301-5e5c-b793-d3cb09f39fd8",
+      "name": "Build first question"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "A",
+                    "additionalFields": {
+                      "callback_data": "ans:0:0"
+                    }
+                  },
+                  {
+                    "text": "B",
+                    "additionalFields": {
+                      "callback_data": "ans:0:1"
+                    }
+                  },
+                  {
+                    "text": "C",
+                    "additionalFields": {
+                      "callback_data": "ans:0:2"
+                    }
+                  },
+                  {
+                    "text": "D",
+                    "additionalFields": {
+                      "callback_data": "ans:0:3"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1856,
+        0
+      ],
+      "id": "ee0ed8b4-6b85-591e-9326-dcc1cce18366",
+      "name": "Send first question",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "⏳ ქვიზს ვამზადებ, დაახლოებით 20 წამი...",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        -144
+      ],
+      "id": "5df6b03f-1971-58a6-868e-f1e6e0cc1e84",
+      "name": "Send preparing message",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Plan quiz",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send preparing message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan quiz": {
+      "main": [
+        [
+          {
+            "node": "Get missed questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get missed questions": {
+      "main": [
+        [
+          {
+            "node": "Weak spots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weak spots": {
+      "main": [
+        [
+          {
+            "node": "Quizmaster Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quizmaster Agent": {
+      "main": [
+        [
+          {
+            "node": "Run Reviewer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Reviewer": {
+      "main": [
+        [
+          {
+            "node": "Build session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build session": {
+      "main": [
+        [
+          {
+            "node": "Save session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save session": {
+      "main": [
+        [
+          {
+            "node": "Build first question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build first question": {
+      "main": [
+        [
+          {
+            "node": "Send first question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Quizmaster Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "course_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "Quizmaster Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - StudyBuddy": {
+      "ai_embedding": [
+        [
+          {
+            "node": "course_search",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

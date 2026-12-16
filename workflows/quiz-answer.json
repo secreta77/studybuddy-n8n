@@ -1,0 +1,1135 @@
+{
+  "name": "StudyBuddy - Quiz Answer",
+  "id": "fojaE6s6uJQZy25S",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "chat_id"
+            },
+            {
+              "name": "data"
+            },
+            {
+              "name": "callback_id"
+            },
+            {
+              "name": "message_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        -80
+      ],
+      "id": "4da47417-6f3e-5167-82e5-8ab24c8f09f6",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "SVXTFu14j93q2NMB",
+          "mode": "list",
+          "cachedResultName": "quiz_sessions"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $json.chat_id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        -272
+      ],
+      "id": "edb6e876-fc66-5e17-b627-d1bd1d27f801",
+      "name": "Get session",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9449a9bc-1f06-595a-8548-54bdf4c03a43",
+              "leftValue": "={{ $('When Executed by Another Workflow').first().json.data }}",
+              "rightValue": "retry",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        240,
+        -96
+      ],
+      "id": "00208850-7e93-51bd-8fe0-ace2ab6284d5",
+      "name": "Is retry?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "SVXTFu14j93q2NMB",
+          "mode": "list",
+          "cachedResultName": "quiz_sessions"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $('Get session').first().json.chat_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "current": 0,
+            "score": 0,
+            "attempt": "={{ ($('Get session').first().json.attempt || 1) + 1 }}",
+            "quiz_id": "={{ $('Get session').first().json.quiz_id || ('old-' + $('Get session').first().json.chat_id) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "questions",
+              "displayName": "questions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "current",
+              "displayName": "current",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "quiz_id",
+              "displayName": "quiz_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        -272
+      ],
+      "id": "ad4ec35d-8cec-5caa-af31-6d4860c9c034",
+      "name": "Reset session"
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $('When Executed by Another Workflow').first().json.callback_id }}",
+        "additionalFields": {
+          "text": "🔁 ახალი მცდელობა"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        -464
+      ],
+      "id": "6855137a-ca7b-55c8-bb5d-be6d6fbc1a68",
+      "name": "Retry toast",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const session = $('Get session').first().json;\nconst questions = JSON.parse(session.questions);\nconst q = questions[0];\nconst attempt = (session.attempt || 1) + 1;\n\nconst esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst letters = ['A', 'B', 'C', 'D'];\nconst options = q.options.map((option, i) => `${letters[i]}) ${esc(option)}`).join('\\n');\n\nreturn [{\n  json: {\n    chat_id: String(session.chat_id),\n    text: `🔁 <b>მცდელობა ${attempt}</b>\\n\\n<b>❓ კითხვა 1/${questions.length}</b>\\n\\n${esc(q.question)}\\n\\n${options}`,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        -272
+      ],
+      "id": "2edc1a94-c89a-57d3-a781-780dbe9e519e",
+      "name": "Build retry question"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "A",
+                    "additionalFields": {
+                      "callback_data": "ans:0:0"
+                    }
+                  },
+                  {
+                    "text": "B",
+                    "additionalFields": {
+                      "callback_data": "ans:0:1"
+                    }
+                  },
+                  {
+                    "text": "C",
+                    "additionalFields": {
+                      "callback_data": "ans:0:2"
+                    }
+                  },
+                  {
+                    "text": "D",
+                    "additionalFields": {
+                      "callback_data": "ans:0:3"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        816,
+        -336
+      ],
+      "id": "2450de51-d088-5122-984a-bab74c852c2e",
+      "name": "Send first question again",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3eb83509-7459-5301-92a3-a8f9252b9b34",
+              "leftValue": "={{ $('When Executed by Another Workflow').first().json.data }}",
+              "rightValue": "fresh",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        192,
+        160
+      ],
+      "id": "a8332ce6-c6e5-50ec-9ab6-75f85ceceda1",
+      "name": "Is fresh?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "aQJhAHGiUXSvogp9",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/aQJhAHGiUXSvogp9",
+          "cachedResultName": "StudyBuddy - Quiz Start"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ String($('Get session').first().json.chat_id) }}",
+            "text": "={{ '/quiz ' + $('Get session').first().json.topic }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        352
+      ],
+      "id": "8eca83b4-f3c6-5cf7-b334-ddd4aa8f7ab6",
+      "name": "Start fresh quiz"
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $('When Executed by Another Workflow').first().json.callback_id }}",
+        "additionalFields": {
+          "text": "🆕 ახალ ქვიზს ვამზადებ."
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        336
+      ],
+      "id": "0c29e976-803f-5d7b-8e13-1e6dded9fee3",
+      "name": "Fresh toast",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $('When Executed by Another Workflow').first().json;\nconst session = $json;\n\nconst esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst letters = ['A', 'B', 'C', 'D'];\n\nconst base = {\n  chat_id: String(input.chat_id),\n  message_id: String(input.message_id),\n  callback_id: String(input.callback_id),\n};\n\nif (!session.questions) {\n  return { json: { ...base, status: 'no_session', toast: 'ქვიზი ვერ ვიპოვე. დაწერე /quiz' } };\n}\n\nconst questions = JSON.parse(session.questions);\nconst total = questions.length;\nconst current = Number(session.current);\nconst score = Number(session.score);\n\nconst [, askedText, chosenText] = String(input.data).split(':');\nconst asked = Number(askedText);\nconst chosen = Number(chosenText);\n\nif (current >= total || asked !== current) {\n  return { json: { ...base, status: 'old_button', toast: 'ეს კითხვა უკვე დახურულია' } };\n}\n\nconst q = questions[current];\nconst isCorrect = chosen === q.correct;\nconst newScore = score + (isCorrect ? 1 : 0);\nconst next = current + 1;\nconst finished = next >= total;\n\nconst options = q.options\n  .map((option, i) => {\n    const mark = i === q.correct ? '✅ ' : i === chosen ? '❌ ' : '';\n    return `${mark}${letters[i]}) ${esc(option)}`;\n  })\n  .join('\\n');\n\nconst resultText =\n  `<b>❓ კითხვა ${current + 1}/${total}</b>\\n\\n${esc(q.question)}\\n\\n${options}\\n\\n` +\n  `${isCorrect ? '✅ სწორია!' : '❌ არასწორია.'}\\n💡 ${esc(q.explanation)}`;\n\nlet nextText;\nif (finished) {\n  const comment =\n    newScore === total\n      ? '🎉 შესანიშნავია!'\n      : newScore >= 3\n        ? '👍 კარგია!'\n        : `📘 გაიმეორე თემა: /notes ${esc(session.topic)}`;\n  nextText = `🏁 <b>ქვიზი დასრულდა!</b>\\n\\nშენი ქულა: <b>${newScore}/${total}</b>\\n${comment}`;\n} else {\n  const nq = questions[next];\n  const nextOptions = nq.options.map((option, i) => `${letters[i]}) ${esc(option)}`).join('\\n');\n  nextText = `<b>❓ კითხვა ${next + 1}/${total}</b>\\n\\n${esc(nq.question)}\\n\\n${nextOptions}`;\n}\n\nreturn {\n  json: {\n    ...base,\n    status: 'ok',\n    toast: isCorrect ? '✅ სწორია!' : '❌ არასწორია',\n    topic: session.topic,\n    question: q.question,\n    isCorrect,\n    newScore,\n    next,\n    finished,\n    total,\n    resultText,\n    nextText,\n  },\n};",
+        "mode": "runOnceForEachItem"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -16
+      ],
+      "id": "b895c814-309a-5e51-8384-8fb70890ca7d",
+      "name": "Check answer"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f5dd3d6f-e291-5fbb-8198-2a2935ba83e0",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        640,
+        -80
+      ],
+      "id": "812f6e16-e0ab-5184-a6e8-dd7da1a60158",
+      "name": "Answer valid?"
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $json.callback_id }}",
+        "additionalFields": {
+          "text": "={{ $json.toast }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        144
+      ],
+      "id": "736e2001-ea5e-50c7-86ac-b73d5bf62110",
+      "name": "Answer callback",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "SVXTFu14j93q2NMB",
+          "mode": "list",
+          "cachedResultName": "quiz_sessions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $json.chat_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "current": "={{ $json.next }}",
+            "score": "={{ $json.newScore }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "current",
+              "displayName": "current",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        -48
+      ],
+      "id": "d5789b4d-838e-521c-beb0-5301417c9e42",
+      "name": "Save progress"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "ttqWjj1yUsJtme6z",
+          "mode": "list",
+          "cachedResultName": "quiz_history"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "correct": "={{ $('Check answer').first().json.isCorrect }}",
+            "chat_id": "={{ $('Check answer').first().json.chat_id }}",
+            "topic": "={{ $('Check answer').first().json.topic }}",
+            "question": "={{ $('Check answer').first().json.question }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "question",
+              "displayName": "question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "correct",
+              "displayName": "correct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        -208
+      ],
+      "id": "e9278539-8e53-54d4-9b2c-48301488c132",
+      "name": "Save history"
+    },
+    {
+      "parameters": {
+        "operation": "editMessageText",
+        "chatId": "={{ $('Check answer').first().json.chat_id }}",
+        "messageId": "={{ $('Check answer').first().json.message_id }}",
+        "text": "={{ $('Check answer').first().json.resultText }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        -48
+      ],
+      "id": "e711e8bc-5aad-5908-8ded-31db213b99be",
+      "name": "Edit answered message",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "97b85a71-783c-5484-80e7-eea5895d35e1",
+              "leftValue": "={{ $('Check answer').first().json.finished }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1392,
+        -16
+      ],
+      "id": "4e6cbbfe-cfb8-5cfb-9fda-5ff3e2b949d9",
+      "name": "Finished?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Check answer').first().json.chat_id }}",
+        "text": "={{ $('Check answer').first().json.nextText }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "A",
+                    "additionalFields": {
+                      "callback_data": "=ans:{{ $('Check answer').first().json.next }}:0"
+                    }
+                  },
+                  {
+                    "text": "B",
+                    "additionalFields": {
+                      "callback_data": "=ans:{{ $('Check answer').first().json.next }}:1"
+                    }
+                  },
+                  {
+                    "text": "C",
+                    "additionalFields": {
+                      "callback_data": "=ans:{{ $('Check answer').first().json.next }}:2"
+                    }
+                  },
+                  {
+                    "text": "D",
+                    "additionalFields": {
+                      "callback_data": "=ans:{{ $('Check answer').first().json.next }}:3"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1616,
+        0
+      ],
+      "id": "a2ab1d5d-befe-5f21-a09d-9e9c018d5700",
+      "name": "Send next question",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "ckD8UIcZO3nIw6sv",
+          "mode": "list",
+          "cachedResultName": "quiz_attempts"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ $('Check answer').first().json.chat_id }}",
+            "quiz_id": "={{ $('Get session').first().json.quiz_id || ('old-' + $('Check answer').first().json.chat_id) }}",
+            "topic": "={{ $('Check answer').first().json.topic }}",
+            "attempt": "={{ $('Get session').first().json.attempt || 1 }}",
+            "score": "={{ $('Check answer').first().json.newScore }}",
+            "total": "={{ $('Check answer').first().json.total }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "quiz_id",
+              "displayName": "quiz_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        -224
+      ],
+      "id": "fc188598-144e-593f-9bee-814c44637f30",
+      "name": "Save attempt"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ckD8UIcZO3nIw6sv",
+          "mode": "list",
+          "cachedResultName": "quiz_attempts"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "quiz_id",
+              "keyValue": "={{ $('Save attempt').first().json.quiz_id }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1584,
+        -272
+      ],
+      "id": "7a1efe48-8c9c-5c04-adbb-dc7f0bef2db8",
+      "name": "Get attempts",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const check = $('Check answer').first().json;\nconst total = check.total;\n\nconst rows = $input.all()\n  .map((item) => item.json)\n  .filter((row) => row.id !== undefined)\n  .sort((a, b) => a.attempt - b.attempt);\n\nconst current = rows[rows.length - 1] ?? { attempt: 1, score: check.newScore };\nconst prev = rows.length > 1 ? rows[rows.length - 2] : null;\nconst best = Math.max(check.newScore, ...rows.map((row) => row.score));\n\nlet progress = '';\nif (prev) {\n  const diff = check.newScore - prev.score;\n  const trend = diff > 0 ? `📈 +${diff}` : diff < 0 ? `📉 ${diff}` : '➖ იგივე';\n  progress =\n    `\\n\\n🔁 მცდელობა ${current.attempt}\\n` +\n    `წინა: ${prev.score}/${total} · საუკეთესო: ${best}/${total} · ${trend}`;\n}\n\nreturn [{\n  json: {\n    chat_id: check.chat_id,\n    text: check.nextText + progress,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1776,
+        -256
+      ],
+      "id": "85e26634-a183-5e75-87e9-97bd5b876980",
+      "name": "Build final message"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Check answer').first().json.chat_id }}",
+        "text": "={{ $('Build final message').first().json.text }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🔁 ისევ ეს ქვიზი",
+                    "additionalFields": {
+                      "callback_data": "retry"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "🆕 ახალი ქვიზი სუსტ თემებზე",
+                    "additionalFields": {
+                      "callback_data": "fresh"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1968,
+        -256
+      ],
+      "id": "6889e6f5-b36a-5ed5-b182-6a96df9b9bd1",
+      "name": "Send final score",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get session": {
+      "main": [
+        [
+          {
+            "node": "Is retry?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is retry?": {
+      "main": [
+        [
+          {
+            "node": "Reset session",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Retry toast",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is fresh?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset session": {
+      "main": [
+        [
+          {
+            "node": "Build retry question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build retry question": {
+      "main": [
+        [
+          {
+            "node": "Send first question again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is fresh?": {
+      "main": [
+        [
+          {
+            "node": "Start fresh quiz",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fresh toast",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check answer": {
+      "main": [
+        [
+          {
+            "node": "Answer valid?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Answer callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer valid?": {
+      "main": [
+        [
+          {
+            "node": "Save progress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save progress": {
+      "main": [
+        [
+          {
+            "node": "Save history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save history": {
+      "main": [
+        [
+          {
+            "node": "Edit answered message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit answered message": {
+      "main": [
+        [
+          {
+            "node": "Finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finished?": {
+      "main": [
+        [
+          {
+            "node": "Save attempt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send next question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save attempt": {
+      "main": [
+        [
+          {
+            "node": "Get attempts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get attempts": {
+      "main": [
+        [
+          {
+            "node": "Build final message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build final message": {
+      "main": [
+        [
+          {
+            "node": "Send final score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

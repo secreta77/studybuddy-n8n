@@ -1,0 +1,409 @@
+{
+  "name": "StudyBuddy - Voice",
+  "id": "PZgFpXjolpHFBYUC",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "chat_id"
+            },
+            {
+              "name": "file_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8ef834d4-70ae-52f7-a746-a0ff7ce557dc",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "166fe21d-9cb8-5eda-ac6c-6579bf9c4532",
+      "name": "Get voice file",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/speech-to-text",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "model_id",
+              "value": "scribe_v3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "4f1bb949-f62c-5580-b04b-507537eddb81",
+      "name": "Transcribe voice",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "j0eQYPZy5kgDJVBH",
+          "name": "ElevenLabs - StudyBuddy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.text ?? '';\nconst trigger = $('When Executed by Another Workflow').first().json;\n\nreturn [{\n  json: {\n    chat_id: String(trigger.chat_id),\n    question: String(raw).trim(),\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "879a77a4-5c0f-54dd-8d4b-ce8e04a5ec65",
+      "name": "Clean transcript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.question }}",
+        "options": {
+          "systemMessage": "შენ ხარ StudyBuddy-ის ხმოვანი ასისტენტი IT Academy STEP-ის Front-End (HTML, CSS, JavaScript, Angular) და n8n კურსებისთვის. პასუხი ხმით გაჟღერდება.\n\nწესები:\n1. კურსის კითხვაზე ჯერ გამოიყენე course_search tool. საძიებო ფრაზა დაწერე ინგლისურად, მოკლე საკვანძო სიტყვებით.\n2. უპასუხე ქართულად, მარტივი სიტყვებით, 3-5 მოკლე წინადადებით. სულ არაუმეტეს 350 სიმბოლო.\n3. ტექსტი ხმით ჟღერდება, ამიტომ არ გამოიყენო ემოჯი, Markdown, სიები, ბმულები და კოდის ბლოკები. კოდი ახსენი სიტყვებით (მაგ. \"დააყენე display თვისებას მნიშვნელობა flex\").\n4. ბოლოს ერთი სიტყვით ახსენი წყარო: \"ეს ლექცია შვიდშია\".\n5. თუ მასალაში დეტალური ახსნა არ არის, მოკლედ ახსენი საკუთარი ცოდნით და თქვი, რომ ეს ზოგადი ახსნაა.\n6. თუ კითხვა კურსს არ ეხება, თავაზიანად უთხარი, რომ მხოლოდ კურსში ეხმარები.\n7. თუ ტექსტი ცარიელია ან გაუგებარია, სთხოვე გაიმეოროს კითხვა."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "0cd5b7b0-4b45-592e-942e-f2145af05663",
+      "name": "Voice Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 2000,
+          "temperature": 0.5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        784,
+        272
+      ],
+      "id": "ef783cd0-b965-513d-85af-76359e76e026",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "AH91veWOiw3SOxBj",
+          "name": "Anthropic - StudyBuddy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the StudyBuddy knowledge base: Front-End course (HTML, CSS, JavaScript, Angular) and n8n course syllabus and official documentation. Use it for every course question. Results include the lecture number and source.",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "studybuddy",
+          "mode": "list",
+          "cachedResultName": "studybuddy"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        1104,
+        256
+      ],
+      "id": "eb2521d2-33f5-5712-a6d2-6b2c5d3ad5f7",
+      "name": "course_search",
+      "credentials": {
+        "qdrantApi": {
+          "id": "28cBTSRhJ2POYLe7",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        448
+      ],
+      "id": "edca934b-70ad-5087-b5f2-25cd39dce1e5",
+      "name": "Gemini - StudyBuddy",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hzCAj4bRZGPbk8yd",
+          "name": "Gemini - StudyBuddy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Clean transcript').first().json.chat_id }}",
+        "text": "=🎙️ გავიგე: {{ $('Clean transcript').first().json.question }}\n\n{{ $('Voice Agent').first().json.output || 'ვერ ვუპასუხე, სცადე თავიდან.' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        -160
+      ],
+      "id": "bb365ef1-5aac-5e71-8370-56a421b1bf56",
+      "name": "Send text answer",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"contents\": [{ \"parts\": [{ \"text\": $('Voice Agent').first().json.output }] }], \"generationConfig\": { \"responseModalities\": [\"AUDIO\"], \"speechConfig\": { \"voiceConfig\": { \"prebuiltVoiceConfig\": { \"voiceName\": \"Kore\" } } } } } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1472,
+        -160
+      ],
+      "id": "8eb9fa50-bc5a-5601-a517-7dc71e71c3f5",
+      "name": "Gemini TTS",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hzCAj4bRZGPbk8yd",
+          "name": "Gemini - StudyBuddy"
+        }
+      },
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const part = $input.first().json.candidates[0].content.parts.find((p) => p.inlineData).inlineData;\nlet pcm = Buffer.from(part.data, 'base64');\nconst rateMatch = /rate=(\\d+)/.exec(part.mimeType || '');\nconst rate = rateMatch ? Number(rateMatch[1]) : 24000;\n\n\nconst trimBytes = Math.floor((rate * 250) / 1000) * 2;\npcm = pcm.subarray(0, Math.max(0, pcm.length - trimBytes));\n\n\nconst fadeSamples = Math.floor((rate * 150) / 1000);\nconst total = Math.floor(pcm.length / 2);\nfor (let i = 0; i < fadeSamples && i < total; i++) {\n  const idx = (total - 1 - i) * 2;\n  pcm.writeInt16LE(Math.round(pcm.readInt16LE(idx) * (i / fadeSamples)), idx);\n}\n\npcm = Buffer.concat([pcm, Buffer.alloc(Math.floor((rate * 300) / 1000) * 2)]);\n\nconst header = Buffer.alloc(44);\nheader.write('RIFF', 0);\nheader.writeUInt32LE(36 + pcm.length, 4);\nheader.write('WAVE', 8);\nheader.write('fmt ', 12);\nheader.writeUInt32LE(16, 16);\nheader.writeUInt16LE(1, 20);\nheader.writeUInt16LE(1, 22);\nheader.writeUInt32LE(rate, 24);\nheader.writeUInt32LE(rate * 2, 28);\nheader.writeUInt16LE(2, 32);\nheader.writeUInt16LE(16, 34);\nheader.write('data', 36);\nheader.writeUInt32LE(pcm.length, 40);\n\nconst bin = await this.helpers.prepareBinaryData(Buffer.concat([header, pcm]), 'answer.wav', 'audio/wav');\nreturn [{ json: { ok: true }, binary: { data: bin } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        -256
+      ],
+      "id": "6e06f057-2d2b-53bf-ad82-e1f607308351",
+      "name": "PCM to WAV"
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "={{ $('Clean transcript').first().json.chat_id }}",
+        "binaryData": true,
+        "additionalFields": {
+          "title": "StudyBuddy"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        -256
+      ],
+      "id": "e4a924b8-c3cc-51bc-88fc-361a6c7dd6a5",
+      "name": "Send voice answer",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get voice file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get voice file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe voice": {
+      "main": [
+        [
+          {
+            "node": "Clean transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean transcript": {
+      "main": [
+        [
+          {
+            "node": "Voice Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice Agent": {
+      "main": [
+        [
+          {
+            "node": "Send text answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send text answer": {
+      "main": [
+        [
+          {
+            "node": "Gemini TTS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini TTS": {
+      "main": [
+        [
+          {
+            "node": "PCM to WAV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PCM to WAV": {
+      "main": [
+        [
+          {
+            "node": "Send voice answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Voice Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "course_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "Voice Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - StudyBuddy": {
+      "ai_embedding": [
+        [
+          {
+            "node": "course_search",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

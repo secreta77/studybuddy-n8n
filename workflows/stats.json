@@ -1,0 +1,282 @@
+{
+  "name": "StudyBuddy - Stats",
+  "id": "Xb7PoaVnQwp6eIlx",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "chat_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "51739023-d6cc-5f86-a87d-8c2515f93654",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ttqWjj1yUsJtme6z",
+          "mode": "list",
+          "cachedResultName": "quiz_history"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $json.chat_id }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8244b869-e05c-597d-986c-d4d7f8aa98c7",
+      "name": "Get quiz history",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "ckD8UIcZO3nIw6sv",
+          "mode": "list",
+          "cachedResultName": "quiz_attempts"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $('When Executed by Another Workflow').first().json.chat_id }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "eb16d3e5-bdfe-5804-b2f7-4621475d3dd0",
+      "name": "Get quiz attempts",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "XU8Qi5h2UIAbwjok",
+          "mode": "list",
+          "cachedResultName": "task_history"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $('When Executed by Another Workflow').first().json.chat_id }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "7bd2dce9-dcc1-5ab7-95c2-8d783da5422a",
+      "name": "Get task history",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const chatId = String($('When Executed by Another Workflow').first().json.chat_id);\n\nconst quizRows = $('Get quiz history').all().map((i) => i.json).filter((r) => r.question);\nconst attemptRows = $('Get quiz attempts').all().map((i) => i.json).filter((r) => r.id !== undefined);\nconst taskRows = $('Get task history').all().map((i) => i.json).filter((r) => r.id !== undefined);\n\nconst norm = (t) => String(t || 'unknown').toLowerCase().trim().replace(/^css\\s+/, '');\nconst isGeneral = (t) => /,/.test(t);\n\nconst topics = {};\nconst ensure = (t) => (topics[t] = topics[t] || { topic: t, answered: 0, wrong: 0, attempts: 0, best: null, first: null, total: 5 });\n\nfor (const r of quizRows) {\n  const t = ensure(norm(r.topic));\n  t.answered += 1;\n  if (r.correct === false) t.wrong += 1;\n}\n\nconst byQuiz = {};\nfor (const r of attemptRows) {\n  (byQuiz[r.quiz_id] = byQuiz[r.quiz_id] || []).push(r);\n}\nconst quizzes = Object.values(byQuiz).map((list) => list.sort((a, b) => a.attempt - b.attempt));\n\nconst improvements = [];\nconst bestPercents = [];\nfor (const list of quizzes) {\n  const t = ensure(norm(list[0].topic));\n  const total = list[0].total || 5;\n  const best = Math.max(...list.map((r) => r.score));\n  t.attempts += list.length;\n  t.total = total;\n  if (t.best === null || best > t.best) t.best = best;\n  if (t.first === null) t.first = list[0].score;\n  bestPercents.push((best / total) * 100);\n  if (list.length > 1 && best > list[0].score) {\n    improvements.push({ topic: t.topic, first: `${list[0].score}/${total}`, best: `${best}/${total}`, tries: list.length });\n  }\n}\n\nconst topicList = Object.values(topics).map((t) => {\n  const accuracyPercent = t.answered ? Math.round(((t.answered - t.wrong) / t.answered) * 100) : null;\n  const bestPercent = t.best === null ? null : Math.round((t.best / t.total) * 100);\n  const level = bestPercent === null ? accuracyPercent : Math.round((bestPercent + (accuracyPercent ?? bestPercent)) / 2);\n  return {\n    topic: t.topic,\n    answered: t.answered,\n    wrong: t.wrong,\n    accuracyPercent,\n    bestScore: t.best === null ? null : `${t.best}/${t.total}`,\n    quizTries: t.attempts,\n    level,\n  };\n});\n\nconst ranked = topicList\n  .filter((t) => t.answered >= 3 && t.level !== null && !isGeneral(t.topic) && t.quizTries > 0)\n  .sort((a, b) => b.level - a.level);\nconst strongestTopic = ranked.length ? ranked[0] : null;\nconst weakestTopic = ranked.length > 1 ? ranked[ranked.length - 1] : null;\n\nconst quizzesTaken = quizzes.length;\nconst avgBestPercent = quizzesTaken ? Math.round(bestPercents.reduce((s, v) => s + v, 0) / quizzesTaken) : 0;\nconst avgBestScore = quizzesTaken ? `${(Math.round((avgBestPercent / 100) * 5 * 10) / 10)}/5` : null;\n\nconst tasksSolved = taskRows.filter((r) => r.solved === true).length;\nconst tasksTotal = taskRows.length;\nconst avgTaskAttempts = tasksTotal ? Math.round((taskRows.reduce((s, r) => s + (r.attempts || 0), 0) / tasksTotal) * 10) / 10 : 0;\n\nconst stats = {\n  quizAnswersTotal: quizRows.length,\n  quizzesTaken,\n  averageBestScore: avgBestScore,\n  averageBestPercent: avgBestPercent,\n  strongestTopic,\n  weakestTopic,\n  topics: topicList.filter((t) => !isGeneral(t.topic)),\n  improvements,\n  tasksTotal,\n  tasksSolved,\n  averageTaskAttempts: avgTaskAttempts,\n};\n\nreturn [{ json: { chat_id: chatId, stats: JSON.stringify(stats) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "3645c912-cc21-5086-871c-742f3bbb6211",
+      "name": "Summarize data"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Student statistics (JSON): {{ $json.stats }}",
+        "options": {
+          "systemMessage": "შენ ხარ StudyBuddy-ის ანალიტიკოსი. სტუდენტის სტატისტიკის JSON გადმოგეცემა. დაწერე მოკლე შეჯამება ქართულად, მარტივი სიტყვებით.\n\nფორმატი (ზუსტად ასე, Markdown-ის გარეშე):\n\n📊 შენი პროგრესი\n• ქვიზები: N გავლილი, საუკეთესო ქულების საშუალო X/5 (Y%)\n• 📈 გაუმჯობესება: თემა პირველი ქულა → საუკეთესო ქულა (მხოლოდ თუ improvements სია არ არის ცარიელი, თითო სტრიქონის თემაზე)\n• ძლიერი თემა: strongestTopic.topic (საუკეთესო ქულა bestScore, სიზუსტე accuracyPercent%)\n• სუსტი თემა: weakestTopic.topic (საუკეთესო ქულა bestScore, სიზუსტე accuracyPercent%, შეცდომა wrong)\n• კოდის დავალებები: რამდენი ამოხსნა სულ რამდენიდან და რამდენი ცდა სჭირდებოდა საშუალოდ\n\n💡 რჩევა: ერთი კონკრეტული შემდეგი ნაბიჯი სუსტი თემისთვის (weakestTopic) ბრძანებებით, მაგალითად \"გაიმეორე /notes TOPIC და სცადე /quiz TOPIC\"\n\nწესები:\n- გამოიყენე მხოლოდ JSON-ში არსებული რიცხვები. არაფერი მოიგონო.\n- ძლიერი და სუსტი თემები აიღე მათი მესიინგიდან: strongestTopic და weakestTopic (ამას კოდი არჩევს, არ გადაადგილო). თუ null-ია, ამ სტრიქონს გამოტოვე.\n- ხშირად ქულა დაწერე ისე, როგორც JSON-შია (მაგ. 4/5), და არა მხოლოდ პროცენტები.\n- დაწერე მხოლოდ ქართულად, სხვა ენის სიტყვების გარეშე. მაგალითად \"6-დან 4\" და არა \"4 из 6\".\n- თუ მონაცემი არ არის (quizAnswersTotal და tasksTotal ორივე 0), უთხარი, რომ ჯერ სტატისტიკა არ არის და შესთავაზე დაწერა /quiz თემა ან /task თემა.\n- თუ რომელიმე ნაწილი ცარიელია, ის სტრიქონი გამოტოვე.\n- სულ არაუმეტეს 900 სიმბოლო."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1104,
+        0
+      ],
+      "id": "77e1b417-408c-593c-9ee5-9f0f3049c631",
+      "name": "Analyst Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-5-5",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 4000,
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        1040,
+        224
+      ],
+      "id": "ff573a6c-50bc-580f-8143-d793626cd722",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "AH91veWOiw3SOxBj",
+          "name": "Anthropic - StudyBuddy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('When Executed by Another Workflow').first().json.chat_id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1472,
+        0
+      ],
+      "id": "88402597-c0a3-564e-b667-6bcd2442189b",
+      "name": "Send stats",
+      "credentials": {
+        "telegramApi": {
+          "id": "IFs0Bf0DBHGvKgCD",
+          "name": "StudyBuddy Dev"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get quiz history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get quiz history": {
+      "main": [
+        [
+          {
+            "node": "Get quiz attempts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get quiz attempts": {
+      "main": [
+        [
+          {
+            "node": "Get task history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get task history": {
+      "main": [
+        [
+          {
+            "node": "Summarize data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize data": {
+      "main": [
+        [
+          {
+            "node": "Analyst Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyst Agent": {
+      "main": [
+        [
+          {
+            "node": "Send stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyst Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
