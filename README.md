@@ -56,4 +56,8 @@ Stop everything with `./stop.sh`.
 
 ## Demo
 
+Short video of the bot in Telegram (question with sources, notes, quiz, code task, stats): [docs/studybuddy-demo.mp4](docs/studybuddy-demo.mp4)
+
+Live architecture page: https://secreta77.github.io/studybuddy-n8n/
+
 `docs/demo-script.md` is a 10-minute walkthrough.
