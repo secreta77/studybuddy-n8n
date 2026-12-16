@@ -432,7 +432,10 @@
           "id": "IFs0Bf0DBHGvKgCD",
           "name": "StudyBuddy Dev"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 1500
     },
     {
       "parameters": {
@@ -455,7 +458,10 @@
           "id": "IFs0Bf0DBHGvKgCD",
           "name": "StudyBuddy Dev"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 1500
     }
   ],
   "connections": {
